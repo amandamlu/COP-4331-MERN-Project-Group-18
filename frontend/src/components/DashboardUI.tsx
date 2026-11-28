@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, type FormEvent } from 'react';
 import ApplicationList, { type ApplicationData } from './ApplicationList';
 import EmailReviewTab from './EmailReviewTab';
+import ResourcesTab from './ResourcesTab';
 import { useDashboardApplications } from '../hooks/useDashboardApplications';
 import { useEmailImports } from '../hooks/useEmailImports';
 import { ApiError } from '../services/apiClient';
@@ -10,7 +11,7 @@ import {
 } from '../types/emailImport';
 import { apiFetch } from '../services/apiClient';
 
-type ActiveTab = 'dashboard' | 'email-review';
+type ActiveTab = 'dashboard' | 'email-review' | 'resources';
 
 interface DashboardStats {
   totalApplications: number;
@@ -204,7 +205,13 @@ function DashboardUI() {
         <input
           className="form-control form-control-dark w-100 rounded-0 border-0"
           type="text"
-          placeholder="Search"
+          placeholder={
+            activeTab === 'dashboard'
+              ? 'Search applications...'
+              : activeTab === 'email-review'
+                ? 'Search pending email imports...'
+                : 'Search resources...'
+          }
           aria-label="Search"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
@@ -252,6 +259,16 @@ function DashboardUI() {
                         {totalPending}
                       </span>
                     )}
+                  </button>
+                </li>
+                <li className="nav-item">
+                  <button
+                    type="button"
+                    className={`nav-link ${activeTab === 'resources' ? 'active' : ''}`}
+                    onClick={() => setActiveTab('resources')}
+                  >
+                    <i className="bi bi-book"></i>
+                    Resources
                   </button>
                 </li>
               </ul>
@@ -461,7 +478,7 @@ function DashboardUI() {
                   )}
                 </div>
               </>
-            ) : (
+            ) : activeTab === 'email-review' ? (
               <EmailReviewTab
                 applications={matchedApplications}
                 searchQuery={search}
@@ -477,6 +494,11 @@ function DashboardUI() {
                 onSaveEdit={editImport}
                 onApprove={handleApproveAndSync}
                 onDismiss={dismissImport}
+              />
+            ) : (
+              <ResourcesTab
+                searchQuery={search}
+                onClearSearch={() => setSearch('')}
               />
             )}
           </main>
