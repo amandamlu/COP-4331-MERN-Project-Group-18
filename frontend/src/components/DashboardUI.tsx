@@ -200,7 +200,7 @@ function DashboardUI() {
       {/* Top Navbar (Bootstrap Dashboard style) */}
       <header className="navbar navbar-dark sticky-top bg-dark flex-md-nowrap p-0 shadow">
         <a className="navbar-brand col-md-3 col-lg-2 me-0 px-3" href="/dashboard">
-          Internship Tracker
+          Splint
         </a>
         <input
           className="form-control form-control-dark w-100 rounded-0 border-0"
