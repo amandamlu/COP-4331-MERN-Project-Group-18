@@ -1,5 +1,5 @@
 name: local
 variables:
-  - name: baseUrl
-    value: http://localhost:5001
+  - name: baseURL
+    value: https://lamp.alugo.org
     description: ""

@@ -1,11 +1,11 @@
 info:
-  name: impoera
+  name: Approve Specific Email Import
   type: http
-  seq: 3
+  seq: 5
 
 http:
   method: POST
-  url: https://lamp.alugo.org/api/email/imports/<IMPORT_ID>/approve
+  url: "{{baseURL}}/api/email/imports/6afbfddc65c41c949ffb7e77/approve"
   auth: inherit
 
 settings:
