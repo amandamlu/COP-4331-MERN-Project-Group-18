@@ -56,7 +56,27 @@ function ProtectedRoute({ children }: ProtectedRouteProps) {
   }, []);
 
   if (status === 'checking') {
-    return <p className="text-center mt-5">Checking session...</p>;
+    return (
+      <div className="auth-page">
+        <div className="splint-brand mb-3">
+          <img
+            src="/favicon.png"
+            alt="SPLINT"
+            className="splint-brand-logo"
+          />
+          <span>SPLINT</span>
+        </div>
+        <div className="d-flex align-items-center gap-2 text-secondary small">
+          <div
+            className="spinner-border spinner-border-sm text-primary"
+            role="status"
+          >
+            <span className="visually-hidden">Checking session...</span>
+          </div>
+          <span>Checking session...</span>
+        </div>
+      </div>
+    );
   }
 
   if (status === 'invalid') {

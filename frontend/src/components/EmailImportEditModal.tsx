@@ -120,6 +120,16 @@ function EmailImportEditModal({
     };
   }, [initialRecord._id, initialRecord.Parsed?.status, onFetchDetails]);
 
+  useEffect(() => {
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape' && !isSubmitting) {
+        onClose();
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isSubmitting, onClose]);
+
   const matchSummary = describeMatchAction(record, appById);
   const candidateIds = record.Match?.candidateIds ?? [];
   const showTargetPicker =
@@ -278,14 +288,19 @@ function EmailImportEditModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="email-edit-modal-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget && !isSubmitting) {
+          onClose();
+        }
+      }}
     >
       <div className="email-edit-dialog card shadow-lg border-0 rounded-4">
         <div className="card-header bg-white border-bottom d-flex justify-content-between align-items-center py-3 px-4 rounded-top-4">
           <div>
-            <h3 id="email-edit-modal-title" className="h5 fw-bold mb-0">
+            <h2 id="email-edit-modal-title" className="h5 fw-bold mb-0">
               <i className="bi bi-pencil-square text-primary me-2"></i>
               Review &amp; Edit Email Import
-            </h3>
+            </h2>
             <div className="text-secondary small text-truncate" style={{ maxWidth: '460px' }}>
               {record.Subject || '(No subject)'}
             </div>
@@ -336,6 +351,7 @@ function EmailImportEditModal({
                 </label>
                 <input
                   id="edit-import-company"
+                  name="company"
                   type="text"
                   className="form-control"
                   maxLength={200}
@@ -355,6 +371,7 @@ function EmailImportEditModal({
                 </label>
                 <input
                   id="edit-import-role"
+                  name="role"
                   type="text"
                   className="form-control"
                   maxLength={200}
@@ -374,6 +391,7 @@ function EmailImportEditModal({
                 </label>
                 <select
                   id="edit-import-status"
+                  name="status"
                   className="form-select"
                   value={status}
                   onChange={(e) => {
@@ -395,6 +413,7 @@ function EmailImportEditModal({
                 </label>
                 <input
                   id="edit-import-date"
+                  name="dateApplied"
                   type="date"
                   className="form-control"
                   value={dateApplied}
@@ -411,6 +430,7 @@ function EmailImportEditModal({
                 </label>
                 <input
                   id="edit-import-ref"
+                  name="referenceNumber"
                   type="text"
                   className="form-control"
                   maxLength={80}

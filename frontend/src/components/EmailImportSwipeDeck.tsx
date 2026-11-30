@@ -17,6 +17,8 @@ interface EmailImportSwipeDeckProps {
   error: string | null;
   busyId: string | null;
   appById: Map<string, ApplicationLookup>;
+  searchQuery?: string;
+  onClearSearch?: () => void;
   onSwipeRightApprove: (record: EmailImportRecord) => void | Promise<void>;
   onSwipeLeftEdit: (record: EmailImportRecord, notice?: string) => void;
   onDismiss: (record: EmailImportRecord) => void | Promise<void>;
@@ -31,6 +33,8 @@ function EmailImportSwipeDeck({
   error,
   busyId,
   appById,
+  searchQuery,
+  onClearSearch,
   onSwipeRightApprove,
   onSwipeLeftEdit,
   onDismiss,
@@ -60,6 +64,8 @@ function EmailImportSwipeDeck({
   const topCard = imports[0];
   const nextCard = imports[1];
   const isBusy = Boolean(exitDirection) || Boolean(busyId);
+  const trimmedSearch = (searchQuery ?? '').trim();
+  const isFiltered = trimmedSearch.length > 0;
 
   function triggerSwipe(direction: EmailSwipeDirection) {
     if (!topCard || isBusy) return;
@@ -132,14 +138,7 @@ function EmailImportSwipeDeck({
   const topNeedsReview = topCard ? needsReviewBeforeApprove(topCard) : false;
 
   return (
-    <div>
-      {/* Pending Counter Pill */}
-      <div className="d-flex flex-wrap gap-2 mb-3">
-        <span className="badge rounded-pill bg-white text-dark border fw-medium px-3 py-2">
-          Pending: <strong>{imports.length}</strong>
-        </span>
-      </div>
-
+    <div className="email-review-workspace">
       <div className="row g-4 align-items-start">
         {/* Left Column: Swipe Card Stack + Action Buttons */}
         <div className="col-12 col-lg-7">
@@ -185,26 +184,49 @@ function EmailImportSwipeDeck({
               />
             )}
             {!topCard ? (
-              <div className="card shadow-sm border-0 rounded-4 p-5 text-center bg-white">
-                <div className="mb-3 text-secondary">
-                  <i className="bi bi-check2-all display-4 text-success"></i>
+              isFiltered ? (
+                <div className="card shadow-sm border-0 rounded-4 p-5 text-center bg-white">
+                  <div className="mb-3 text-secondary">
+                    <i className="bi bi-search display-5"></i>
+                  </div>
+                  <h3 className="h5 fw-bold">No Matching Email Imports</h3>
+                  <p className="text-secondary small mb-4">
+                    No pending email imports match &ldquo;{trimmedSearch}&rdquo;.
+                  </p>
+                  {onClearSearch && (
+                    <div className="d-flex justify-content-center">
+                      <button
+                        type="button"
+                        className="btn btn-primary btn-sm px-3"
+                        onClick={onClearSearch}
+                      >
+                        Clear Search
+                      </button>
+                    </div>
+                  )}
                 </div>
-                <h3 className="h5 fw-bold">All Caught Up!</h3>
-                <p className="text-secondary small mb-4">
-                  No pending email imports right now. Forward an internship email to
-                  your address above and refresh to review it here.
-                </p>
-                <div className="d-flex justify-content-center">
-                  <button
-                    type="button"
-                    className="btn btn-primary btn-sm px-3"
-                    onClick={onRefresh}
-                  >
-                    <i className="bi bi-arrow-clockwise me-1"></i>
-                    Check for New Emails
-                  </button>
+              ) : (
+                <div className="card shadow-sm border-0 rounded-4 p-5 text-center bg-white">
+                  <div className="mb-3 text-secondary">
+                    <i className="bi bi-check2-all display-4 text-success"></i>
+                  </div>
+                  <h3 className="h5 fw-bold">All Caught Up!</h3>
+                  <p className="text-secondary small mb-4">
+                    No pending email imports right now. Forward an internship email to
+                    your address above and refresh to review it here.
+                  </p>
+                  <div className="d-flex justify-content-center">
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-sm px-3"
+                      onClick={onRefresh}
+                    >
+                      <i className="bi bi-arrow-clockwise me-1"></i>
+                      Check for New Emails
+                    </button>
+                  </div>
                 </div>
-              </div>
+              )
             ) : (
               <>
                 {/* Next Card Preview Underneath */}
@@ -421,20 +443,10 @@ function EmailImportSwipeDeck({
 
         {/* 3 Focused Action Buttons Below Stack */}
         {topCard && !isLoading && !error && (
-          <div className="d-flex justify-content-center align-items-center flex-wrap gap-2 mt-3">
+          <div className="swipe-actions-bar mx-auto d-flex justify-content-between align-items-center flex-wrap flex-sm-nowrap gap-2 mt-3">
             <button
               type="button"
-              className="btn btn-outline-secondary px-3 py-2 fw-medium"
-              onClick={() => triggerSwipe('left')}
-              disabled={isBusy}
-            >
-              <i className="bi bi-pencil-square me-1"></i>
-              Make Changes
-            </button>
-
-            <button
-              type="button"
-              className="btn btn-outline-danger px-3 py-2 fw-medium"
+              className="btn btn-outline-danger btn-sm px-3 py-2 fw-medium text-nowrap"
               onClick={() => void onDismiss(topCard)}
               disabled={isBusy}
               title="Dismiss this email import without changing applications"
@@ -443,28 +455,40 @@ function EmailImportSwipeDeck({
               Dismiss
             </button>
 
-            <button
-              type="button"
-              className="btn btn-success px-4 py-2 fw-semibold"
-              onClick={() => triggerSwipe('right')}
-              disabled={isBusy}
-            >
-              {busyId === topCard._id ? (
-                <>
-                  <span
-                    className="spinner-border spinner-border-sm me-1"
-                    role="status"
-                    aria-hidden="true"
-                  ></span>
-                  Approving...
-                </>
-              ) : (
-                <>
-                  <i className="bi bi-check-lg me-1"></i>
-                  {topNeedsReview ? 'Review & Accept' : 'Accept'}
-                </>
-              )}
-            </button>
+            <div className="d-flex align-items-center gap-2">
+              <button
+                type="button"
+                className="btn btn-outline-secondary btn-sm px-3 py-2 fw-medium text-nowrap"
+                onClick={() => triggerSwipe('left')}
+                disabled={isBusy}
+              >
+                <i className="bi bi-pencil-square me-1"></i>
+                Make Changes
+              </button>
+
+              <button
+                type="button"
+                className="btn btn-success btn-sm px-3 py-2 fw-semibold text-nowrap"
+                onClick={() => triggerSwipe('right')}
+                disabled={isBusy}
+              >
+                {busyId === topCard._id ? (
+                  <>
+                    <span
+                      className="spinner-border spinner-border-sm me-1"
+                      role="status"
+                      aria-hidden="true"
+                    ></span>
+                    Approving...
+                  </>
+                ) : (
+                  <>
+                    <i className="bi bi-check-lg me-1"></i>
+                    {topNeedsReview ? 'Review & Accept' : 'Accept'}
+                  </>
+                )}
+              </button>
+            </div>
           </div>
         )}
       </div>
@@ -486,7 +510,9 @@ function EmailImportSwipeDeck({
               <p className="text-secondary small mb-0 text-center py-3">
                 {imports.length === 1
                   ? 'You are viewing the last pending email.'
-                  : 'No queued emails waiting.'}
+                  : isFiltered
+                    ? 'No matching queued emails.'
+                    : 'No queued emails waiting.'}
               </p>
             ) : (
               <div className="list-group list-group-flush">

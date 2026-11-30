@@ -51,19 +51,13 @@ function ResourceCard({
     <div className="col">
       <div className="card h-100 shadow-sm border-0 bg-white resource-card position-relative">
         <div className="card-body d-flex flex-column">
-          <div className="d-flex justify-content-between align-items-start gap-2 mb-2">
-            {showCategoryBadge ? (
+          {showCategoryBadge && (
+            <div className="mb-2">
               <span className={`badge ${getCategoryBadgeClass(resource.Category)}`}>
                 {resource.Category}
               </span>
-            ) : (
-              <span></span>
-            )}
-            <i
-              className="bi bi-box-arrow-up-right text-secondary small"
-              aria-hidden="true"
-            ></i>
-          </div>
+            </div>
+          )}
 
           <h3 className="h6 fw-bold mb-2 text-dark">{resource.Title}</h3>
 

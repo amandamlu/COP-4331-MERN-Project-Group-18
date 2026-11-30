@@ -53,6 +53,27 @@ export function formatEmailDate(iso?: string): string {
   });
 }
 
+/**
+ * Formats a YYYY-MM-DD date string in local calendar time (avoiding UTC shift).
+ */
+export function formatApplicationDate(rawDate?: string): string {
+  const trimmed = (rawDate ?? '').trim();
+  if (!trimmed) return '—';
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimmed);
+  if (!match) return trimmed;
+  const date = new Date(
+    Number(match[1]),
+    Number(match[2]) - 1,
+    Number(match[3]),
+  );
+  if (Number.isNaN(date.getTime())) return trimmed;
+  return date.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
+}
+
 export function needsReviewBeforeApprove(record: EmailImportRecord): boolean {
   const parsed = record.Parsed;
   if (!parsed) return true;

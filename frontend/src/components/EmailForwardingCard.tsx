@@ -44,7 +44,7 @@ function EmailForwardingCard({
   return (
     <div className="card shadow-sm border-0 bg-white mb-4">
       <div className="card-body py-2 px-3">
-        <div className="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-2">
+        <div className="d-flex flex-column flex-xl-row align-items-xl-center justify-content-between gap-2">
           <div className="d-flex align-items-center gap-2 flex-shrink-0">
             <i className="bi bi-envelope-at text-primary fs-5"></i>
             <div>
@@ -57,7 +57,7 @@ function EmailForwardingCard({
             </div>
           </div>
 
-          <div className="flex-grow-1" style={{ maxWidth: '520px' }}>
+          <div className="flex-grow-1" style={{ maxWidth: '680px', minWidth: 0 }}>
             {isLoading ? (
               <div className="d-flex align-items-center gap-2 text-secondary small py-1">
                 <div className="spinner-border spinner-border-sm text-primary" role="status">
@@ -85,8 +85,11 @@ function EmailForwardingCard({
             ) : (
               <div className="input-group input-group-sm">
                 <input
+                  id="forwarding-address-input"
+                  name="forwardingAddress"
                   type="text"
                   className="form-control font-monospace bg-light"
+                  style={{ fontSize: '0.8125rem' }}
                   value={address ?? ''}
                   readOnly
                   aria-label="Your unique email forwarding address"
