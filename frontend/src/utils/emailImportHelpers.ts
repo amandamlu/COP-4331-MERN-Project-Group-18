@@ -48,7 +48,7 @@ export function getStatusBadgeClass(status: string | null | undefined): string {
     case 'Interviewing':
       return 'bg-primary';
     case 'Applied':
-      return 'bg-info text-dark';
+      return 'badge-status-applied';
     case 'Rejected':
       return 'bg-danger';
     case 'Withdrawn':

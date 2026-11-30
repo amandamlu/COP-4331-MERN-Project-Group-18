@@ -213,13 +213,13 @@ function EmailReviewTab({
       {/* Action Feedback Banner */}
       {feedback && (
         <div
-          className={`alert alert-${feedback.type} alert-dismissible fade show py-2 small`}
+          className={`alert alert-${feedback.type} d-flex align-items-center justify-content-between gap-2 fade show py-2 px-3 small`}
           role="status"
         >
-          {feedback.text}
+          <span>{feedback.text}</span>
           <button
             type="button"
-            className="btn-close"
+            className="btn-close flex-shrink-0"
             aria-label="Close notification"
             onClick={() => setFeedback(null)}
           ></button>
