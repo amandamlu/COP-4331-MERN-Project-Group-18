@@ -133,6 +133,9 @@ function DashboardUI() {
   function handleTabChange(tab: ActiveTab) {
     setActiveTab(tab);
     setSearch('');
+    if (tab === 'email-review') {
+      void refreshImports();
+    }
   }
 
   function handleSignOut() {
