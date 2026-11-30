@@ -239,6 +239,11 @@
   font-variant-numeric: tabular-nums;
 }
 
+.badge-status-applied {
+  background-color: #0891b2;
+  color: #ffffff;
+}
+
 /* Email Review Layout & Swipe Deck */
 .email-review-workspace {
   max-width: 1060px;
@@ -254,6 +259,8 @@
 .up-next-list {
   max-height: 500px;
   overflow-y: auto;
+  scrollbar-gutter: stable;
+  padding-right: 0.75rem;
 }
 
 .swipe-stage {
