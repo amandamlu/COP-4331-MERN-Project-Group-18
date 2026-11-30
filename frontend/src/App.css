@@ -239,6 +239,43 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Applications Table Row-Hover Ghost Actions */
+.app-row-actions {
+  opacity: 0.4;
+  transition: opacity 0.15s ease;
+}
+
+.app-row:hover .app-row-actions,
+.app-row:focus-within .app-row-actions {
+  opacity: 1;
+}
+
+.btn-ghost-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #64748b;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.btn-ghost-edit:hover,
+.btn-ghost-edit:focus-visible {
+  color: #0d6efd;
+  background-color: rgba(13, 110, 253, 0.1);
+}
+
+.btn-ghost-delete:hover,
+.btn-ghost-delete:focus-visible {
+  color: #dc3545;
+  background-color: rgba(220, 53, 69, 0.1);
+}
+
 /* Email Review Layout & Swipe Deck */
 .email-review-workspace {
   max-width: 1060px;
