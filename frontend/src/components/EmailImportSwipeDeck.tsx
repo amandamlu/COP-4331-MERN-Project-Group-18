@@ -1,4 +1,5 @@
 import { useState, useRef, type PointerEvent } from 'react';
+import ReaperAnimation from './ReaperAnimation';
 import type { ApplicationLookup, EmailImportRecord } from '../types/emailImport';
 import {
   describeMatchAction,
@@ -41,6 +42,19 @@ function EmailImportSwipeDeck({
   const [exitDirection, setExitDirection] = useState<EmailSwipeDirection | null>(
     null,
   );
+
+  // Reaper animation controls
+  const [reaperAction, setReaperAction] = useState<
+    'accept' | 'modify' | null
+  >(null);
+
+  const [reaperTrigger, setReaperTrigger] = useState(0);
+
+  const [reaperJumpTrigger, setReaperJumpTrigger] = useState(0);
+
+  const [reaperJumpDirection, setReaperJumpDirection] =
+    useState<'left' | 'right'>('right');
+
   const startPosRef = useRef<{ x: number; y: number } | null>(null);
 
   const topCard = imports[0];
@@ -162,6 +176,14 @@ function EmailImportSwipeDeck({
           </div>
         ) : (
           <div className="swipe-stage mx-auto position-relative">
+            {(topCard || import.meta.env.DEV) && (
+              <ReaperAnimation
+                action={reaperAction}
+                trigger={reaperTrigger}
+                jumpTrigger={reaperJumpTrigger}
+                jumpDirection={reaperJumpDirection}
+              />
+            )}
             {!topCard ? (
               <div className="card shadow-sm border-0 rounded-4 p-5 text-center bg-white">
                 <div className="mb-3 text-secondary">
@@ -345,6 +367,55 @@ function EmailImportSwipeDeck({
                 </div>
               </>
             )}
+          </div>
+        )}
+
+        {/* Development-only Reaper Testing Controls */}
+        {import.meta.env.DEV && (
+          <div className="d-flex flex-wrap justify-content-center gap-2 mb-3">
+            <button
+              type="button"
+              className="btn btn-sm btn-outline-success"
+              onClick={() => {
+                setReaperAction('accept');
+                setReaperTrigger((current) => current + 1);
+              }}
+            >
+              Test Green
+            </button>
+
+            <button
+              type="button"
+              className="btn btn-sm btn-outline-danger"
+              onClick={() => {
+                setReaperAction('modify');
+                setReaperTrigger((current) => current + 1);
+              }}
+            >
+              Test Red
+            </button>
+
+            <button
+              type="button"
+              className="btn btn-sm btn-outline-secondary"
+              onClick={() => {
+                setReaperJumpDirection('left');
+                setReaperJumpTrigger((current) => current + 1);
+              }}
+            >
+              Jump Left
+            </button>
+
+            <button
+              type="button"
+              className="btn btn-sm btn-outline-secondary"
+              onClick={() => {
+                setReaperJumpDirection('right');
+                setReaperJumpTrigger((current) => current + 1);
+              }}
+            >
+              Jump Right
+            </button>
           </div>
         )}
 
