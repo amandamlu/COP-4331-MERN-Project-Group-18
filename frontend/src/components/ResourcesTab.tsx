@@ -7,11 +7,6 @@ import {
   type ResourceItem,
 } from '../types/resource';
 
-interface ResourcesTabProps {
-  searchQuery: string;
-  onClearSearch: () => void;
-}
-
 const CATEGORY_ICONS: Record<ResourceCategory, string> = {
   'Finding Internships': 'bi-briefcase',
   'Resumes and Applications': 'bi-file-earmark-text',
@@ -19,10 +14,11 @@ const CATEGORY_ICONS: Record<ResourceCategory, string> = {
   'Career Development': 'bi-graph-up-arrow',
 };
 
-function ResourcesTab({ searchQuery, onClearSearch }: ResourcesTabProps) {
+function ResourcesTab() {
   const [selectedCategory, setSelectedCategory] = useState<
     ResourceCategory | 'All'
   >('All');
+  const [searchQuery, setSearchQuery] = useState('');
 
   const { resources, isLoading, error, refreshResources } = useResources(
     selectedCategory,
@@ -54,7 +50,7 @@ function ResourcesTab({ searchQuery, onClearSearch }: ResourcesTabProps) {
 
   function handleClearFilters() {
     setSelectedCategory('All');
-    onClearSearch();
+    setSearchQuery('');
   }
 
   return (
@@ -72,35 +68,64 @@ function ResourcesTab({ searchQuery, onClearSearch }: ResourcesTabProps) {
         </button>
       </div>
 
-      {/* Category Filter Bar */}
-      <div className="card shadow-sm border-0 bg-white p-3 mb-4">
-        <div className="d-flex flex-wrap gap-2">
-          <button
-            type="button"
-            className={`btn btn-sm rounded-pill ${
-              selectedCategory === 'All' ? 'btn-primary' : 'btn-outline-secondary'
-            }`}
-            onClick={() => setSelectedCategory('All')}
-          >
-            <i className="bi bi-grid me-1"></i>
-            All
-          </button>
-
-          {RESOURCE_CATEGORIES.map((category) => (
+      {/* Category & Scoped Search Bar */}
+      <div className="card shadow-sm border bg-white p-3 mb-4">
+        <div className="d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <div className="d-flex flex-wrap gap-2">
             <button
-              key={category}
               type="button"
               className={`btn btn-sm rounded-pill ${
-                selectedCategory === category
-                  ? 'btn-primary'
-                  : 'btn-outline-secondary'
+                selectedCategory === 'All' ? 'btn-primary' : 'btn-outline-secondary'
               }`}
-              onClick={() => setSelectedCategory(category)}
+              onClick={() => setSelectedCategory('All')}
             >
-              <i className={`bi ${CATEGORY_ICONS[category]} me-1`}></i>
-              {category}
+              <i className="bi bi-grid me-1"></i>
+              All
             </button>
-          ))}
+
+            {RESOURCE_CATEGORIES.map((category) => (
+              <button
+                key={category}
+                type="button"
+                className={`btn btn-sm rounded-pill ${
+                  selectedCategory === category
+                    ? 'btn-primary'
+                    : 'btn-outline-secondary'
+                }`}
+                onClick={() => setSelectedCategory(category)}
+              >
+                <i className={`bi ${CATEGORY_ICONS[category]} me-1`}></i>
+                {category}
+              </button>
+            ))}
+          </div>
+
+          <div className="toolbar-search">
+            <i
+              className="bi bi-search toolbar-search-icon"
+              aria-hidden="true"
+            ></i>
+            <input
+              id="resources-search"
+              name="resourcesSearch"
+              type="text"
+              className="form-control form-control-sm"
+              placeholder="Search resources..."
+              aria-label="Search resources"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                className="toolbar-search-clear"
+                aria-label="Clear resource search"
+                onClick={() => setSearchQuery('')}
+              >
+                <i className="bi bi-x-lg" aria-hidden="true"></i>
+              </button>
+            )}
+          </div>
         </div>
 
         {(!isLoading || hasActiveFilters) && (

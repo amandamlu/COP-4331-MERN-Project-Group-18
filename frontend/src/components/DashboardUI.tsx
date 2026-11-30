@@ -1,15 +1,20 @@
-import { useState, useEffect, useCallback, type FormEvent } from 'react';
+import { useState, useEffect, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
+import ApplicationFormModal from './ApplicationFormModal';
 import ApplicationList, { type ApplicationData } from './ApplicationList';
+import ConfirmDeleteModal from './ConfirmDeleteModal';
 import EmailReviewTab from './EmailReviewTab';
 import ResourcesTab from './ResourcesTab';
-import { useDashboardApplications } from '../hooks/useDashboardApplications';
+import {
+  useDashboardApplications,
+  type SaveApplicationInput,
+} from '../hooks/useDashboardApplications';
 import { useEmailImports } from '../hooks/useEmailImports';
-import { ApiError } from '../services/apiClient';
+import { apiFetch, ApiError } from '../services/apiClient';
 import {
   APPLICATION_STATUSES,
   type EmailImportApprovePayload,
 } from '../types/emailImport';
-import { apiFetch } from '../services/apiClient';
 
 type ActiveTab = 'dashboard' | 'email-review' | 'resources';
 
@@ -19,11 +24,57 @@ interface DashboardStats {
   offers: number;
 }
 
+interface CurrentUserResponse {
+  user?: {
+    FirstName?: string;
+    LastName?: string;
+    Login?: string;
+    Email?: string;
+  };
+}
+
 function DashboardUI() {
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<ActiveTab>('dashboard');
   const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('All');
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [statsVersion, setStatsVersion] = useState(0);
+  const [currentUserLabel, setCurrentUserLabel] = useState<string | null>(null);
+
+  // Modal state
+  const [formModalState, setFormModalState] = useState<{
+    isOpen: boolean;
+    application: ApplicationData | null;
+  }>({ isOpen: false, application: null });
+  const [formError, setFormError] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+
+  const [deleteTarget, setDeleteTarget] = useState<ApplicationData | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function fetchCurrentUser() {
+      try {
+        const data = await apiFetch<CurrentUserResponse>('/api/auth/me');
+        if (cancelled || !data?.user) return;
+        const { FirstName, LastName, Login, Email } = data.user;
+        const fullName = [FirstName, LastName].filter(Boolean).join(' ').trim();
+        setCurrentUserLabel(fullName || Login || Email || null);
+      } catch {
+        // Non-fatal: header still renders cleanly without user name
+      }
+    }
+
+    void fetchCurrentUser();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -31,7 +82,7 @@ function DashboardUI() {
     async function fetchStats() {
       try {
         const data = await apiFetch<DashboardStats>(
-          '/api/applications/stats'
+          '/api/applications/stats',
         );
 
         if (!cancelled) {
@@ -50,12 +101,6 @@ function DashboardUI() {
       cancelled = true;
     };
   }, [statsVersion]);
-
-  const [statusFilter, setStatusFilter] = useState('All');
-  const [showForm, setShowForm] = useState(false);
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [formError, setFormError] = useState<string | null>(null);
-  const [isSaving, setIsSaving] = useState(false);
 
   const {
     applications,
@@ -85,51 +130,37 @@ function DashboardUI() {
     dismissImport,
   } = useEmailImports();
 
-  // Form input states
-  const [company, setCompany] = useState('');
-  const [role, setRole] = useState('');
-  const [location, setLocation] = useState('');
-  const [status, setStatus] = useState('Applied');
-  const [salaryHourly, setSalaryHourly] = useState('');
-  const [dateApplied, setDateApplied] = useState('');
-
-  function resetForm() {
-    setEditingId(null);
-    setShowForm(false);
-    setFormError(null);
-    setCompany('');
-    setRole('');
-    setLocation('');
-    setStatus('Applied');
-    setSalaryHourly('');
-    setDateApplied('');
+  function handleTabChange(tab: ActiveTab) {
+    setActiveTab(tab);
+    setSearch('');
   }
 
-  function handleStartEdit(app: ApplicationData) {
-    setEditingId(app.id);
-    setShowForm(true);
-    setFormError(null);
-    setCompany(app.company);
-    setRole(app.role);
-    setLocation(app.location);
-    setStatus(app.status);
-    setSalaryHourly(app.salaryHourly);
-    setDateApplied(app.dateApplied);
+  function handleSignOut() {
+    sessionStorage.removeItem('authToken');
+    navigate('/login');
   }
 
-  async function handleSaveApplication(e: FormEvent) {
-    e.preventDefault();
+  function handleOpenAddModal() {
+    setFormError(null);
+    setFormModalState({ isOpen: true, application: null });
+  }
+
+  function handleOpenEditModal(app: ApplicationData) {
+    setFormError(null);
+    setFormModalState({ isOpen: true, application: app });
+  }
+
+  function handleCloseFormModal() {
+    setFormError(null);
+    setFormModalState({ isOpen: false, application: null });
+  }
+
+  async function handleSaveApplication(
+    payload: SaveApplicationInput,
+    editingId: string | null,
+  ) {
     setFormError(null);
     setIsSaving(true);
-
-    const payload = {
-      company,
-      role,
-      location,
-      status,
-      salaryHourly,
-      dateApplied,
-    };
 
     try {
       if (editingId) {
@@ -138,7 +169,7 @@ function DashboardUI() {
         await createApplication(payload);
       }
       setStatsVersion((prev) => prev + 1);
-      resetForm();
+      handleCloseFormModal();
     } catch (err) {
       setFormError(
         err instanceof ApiError
@@ -150,25 +181,28 @@ function DashboardUI() {
     }
   }
 
-  async function handleDeleteApplication(id: string) {
-    const confirmed = window.confirm(
-      'Are you sure you want to delete this application? Its associated contacts will also be deleted.'
-    );
+  function handleRequestDelete(app: ApplicationData) {
+    setDeleteError(null);
+    setDeleteTarget(app);
+  }
 
-    if (!confirmed) return;
+  async function handleConfirmDelete() {
+    if (!deleteTarget) return;
+    setDeleteError(null);
+    setIsDeleting(true);
 
     try {
-      await deleteApplication(id);
+      await deleteApplication(deleteTarget.id);
       setStatsVersion((prev) => prev + 1);
-      if (editingId === id) {
-        resetForm();
-      }
+      setDeleteTarget(null);
     } catch (err) {
-      setFormError(
+      setDeleteError(
         err instanceof ApiError
           ? err.message
           : 'Failed to delete application.',
       );
+    } finally {
+      setIsDeleting(false);
     }
   }
 
@@ -185,8 +219,9 @@ function DashboardUI() {
   );
 
   const filteredApplications = applications.filter((app) => {
-    const query = search.toLowerCase();
+    const query = search.trim().toLowerCase();
     const matchesSearch =
+      !query ||
       app.company.toLowerCase().includes(query) ||
       app.role.toLowerCase().includes(query) ||
       app.location.toLowerCase().includes(query) ||
@@ -197,86 +232,102 @@ function DashboardUI() {
 
   return (
     <div className="dashboard-wrapper">
-      {/* Top Navbar (Bootstrap Dashboard style) */}
-      <header className="navbar navbar-dark sticky-top bg-dark flex-md-nowrap p-0 shadow">
-        <a className="navbar-brand col-md-3 col-lg-2 me-0 px-3" href="/dashboard">
-          Splint
+      {/* Clean Light Top Header */}
+      <header className="splint-header sticky-top d-flex align-items-center px-3 px-md-4">
+        <a className="splint-brand" href="/dashboard">
+          <img
+            src="/favicon.png"
+            alt="SPLINT"
+            className="splint-brand-logo"
+          />
+          <span>SPLINT</span>
         </a>
-        <input
-          className="form-control form-control-dark w-100 rounded-0 border-0"
-          type="text"
-          placeholder={
-            activeTab === 'dashboard'
-              ? 'Search applications...'
-              : activeTab === 'email-review'
-                ? 'Search pending email imports...'
-                : 'Search resources...'
-          }
-          aria-label="Search"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-        <div className="navbar-nav">
-          <div className="nav-item text-nowrap">
-            <a
-              className="nav-link px-3"
-              href="/login"
-              onClick={() => sessionStorage.removeItem('authToken')}
-            >
-              Sign out
-            </a>
-          </div>
+
+        <div className="ms-auto d-flex align-items-center gap-3">
+          {currentUserLabel && (
+            <>
+              <span className="text-secondary small d-flex align-items-center gap-1">
+                <i className="bi bi-person text-muted" aria-hidden="true"></i>
+                <span className="fw-medium text-dark">{currentUserLabel}</span>
+              </span>
+              <span className="splint-user-divider" aria-hidden="true"></span>
+            </>
+          )}
+
+          <button
+            type="button"
+            className="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1"
+            onClick={handleSignOut}
+          >
+            <i className="bi bi-box-arrow-right" aria-hidden="true"></i>
+            <span>Sign out</span>
+          </button>
         </div>
       </header>
 
       {/* Sidebar + Main Content */}
-      <div className="container-fluid">
-        <div className="row">
-          {/* Left Sidebar */}
-          <nav className="col-md-3 col-lg-2 d-md-block bg-light sidebar min-vh-100 pt-3 px-0">
-            <div className="position-sticky">
-              <ul className="nav flex-column">
-                <li className="nav-item">
-                  <button
-                    type="button"
-                    className={`nav-link ${activeTab === 'dashboard' ? 'active' : ''}`}
-                    onClick={() => setActiveTab('dashboard')}
-                  >
-                    <i className="bi bi-house-door"></i>
-                    Dashboard
-                  </button>
-                </li>
-                <li className="nav-item">
-                  <button
-                    type="button"
-                    className={`nav-link ${activeTab === 'email-review' ? 'active' : ''}`}
-                    onClick={() => setActiveTab('email-review')}
-                  >
-                    <i className="bi bi-envelope-check"></i>
-                    Email Review
-                    {totalPending > 0 && (
-                      <span className="badge rounded-pill bg-primary ms-auto">
-                        {totalPending}
-                      </span>
-                    )}
-                  </button>
-                </li>
-                <li className="nav-item">
-                  <button
-                    type="button"
-                    className={`nav-link ${activeTab === 'resources' ? 'active' : ''}`}
-                    onClick={() => setActiveTab('resources')}
-                  >
-                    <i className="bi bi-book"></i>
-                    Resources
-                  </button>
-                </li>
-              </ul>
-            </div>
-          </nav>
+      <div className="dashboard-body">
+        {/* Left Sidebar */}
+        <nav className="sidebar min-vh-100 pt-3 px-0">
+          <div className="position-sticky">
+            <ul className="nav flex-column">
+              <li className="nav-item">
+                <button
+                  type="button"
+                  className={`nav-link ${activeTab === 'dashboard' ? 'active' : ''}`}
+                  onClick={() => handleTabChange('dashboard')}
+                >
+                  <i
+                    className={`bi ${
+                      activeTab === 'dashboard'
+                        ? 'bi-house-door-fill'
+                        : 'bi-house-door'
+                    }`}
+                  ></i>
+                  Dashboard
+                </button>
+              </li>
+              <li className="nav-item">
+                <button
+                  type="button"
+                  className={`nav-link ${activeTab === 'email-review' ? 'active' : ''}`}
+                  onClick={() => handleTabChange('email-review')}
+                >
+                  <i
+                    className={`bi ${
+                      activeTab === 'email-review'
+                        ? 'bi-envelope-check-fill'
+                        : 'bi-envelope-check'
+                    }`}
+                  ></i>
+                  Email Review
+                  {totalPending > 0 && (
+                    <span className="badge rounded-pill bg-primary ms-auto">
+                      {totalPending}
+                    </span>
+                  )}
+                </button>
+              </li>
+              <li className="nav-item">
+                <button
+                  type="button"
+                  className={`nav-link ${activeTab === 'resources' ? 'active' : ''}`}
+                  onClick={() => handleTabChange('resources')}
+                >
+                  <i
+                    className={`bi ${
+                      activeTab === 'resources' ? 'bi-book-fill' : 'bi-book'
+                    }`}
+                  ></i>
+                  Resources
+                </button>
+              </li>
+            </ul>
+          </div>
+        </nav>
 
-          {/* Main Content Area */}
-          <main className="col-md-9 ms-sm-auto col-lg-10 px-md-4 pt-3 pb-4">
+        {/* Main Content Area */}
+        <main className="dashboard-main px-3 px-md-4 pt-3 pb-4">
             {activeTab === 'dashboard' ? (
               <>
                 <div className="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pb-2 mb-3 border-bottom">
@@ -294,167 +345,118 @@ function DashboardUI() {
                     <button
                       type="button"
                       className="btn btn-primary btn-sm"
-                      onClick={() => {
-                        if (showForm) {
-                          resetForm();
-                        } else {
-                          setShowForm(true);
-                        }
-                      }}
+                      onClick={handleOpenAddModal}
                     >
-                      <i className={`bi ${showForm ? 'bi-x-lg' : 'bi-plus-lg'} me-1`}></i>
-                      {showForm ? 'Close' : 'Add Application'}
+                      <i className="bi bi-plus-lg me-1"></i>
+                      Add Application
                     </button>
                   </div>
                 </div>
-                {/* Dashboard Statistics */}
-                <div className="row g-3 mb-4">
-                  {[
-                    { label: 'Total Applications', value: stats?.totalApplications },
-                    { label: 'Interviewing', value: stats?.interviewing },
-                    { label: 'Offers', value: stats?.offers },
-                  ].map(({ label, value }) => (
-                    <div className="col-md-4" key={label}>
-                      <div className="card shadow-sm p-3 border-0">
-                        <h3 className="h6 text-secondary">{label}</h3>
-                        <h2 className="mb-0">{value ?? '—'}</h2>
+
+                {/* Unified Segmented KPI Strip */}
+                <div className="kpi-strip shadow-sm mb-4">
+                  <div className="row g-0">
+                    {[
+                      {
+                        label: 'Total Applications',
+                        value: stats?.totalApplications,
+                        dotColor: '#64748b',
+                      },
+                      {
+                        label: 'Interviewing',
+                        value: stats?.interviewing,
+                        dotColor: '#0d6efd',
+                      },
+                      {
+                        label: 'Offers',
+                        value: stats?.offers,
+                        dotColor: '#198754',
+                      },
+                    ].map(({ label, value, dotColor }) => (
+                      <div className="col-md-4 kpi-segment" key={label}>
+                        <div className="d-flex align-items-center gap-2 mb-1">
+                          <span
+                            className="kpi-dot"
+                            style={{ backgroundColor: dotColor }}
+                            aria-hidden="true"
+                          ></span>
+                          <span className="kpi-label">{label}</span>
+                        </div>
+                        <div className="kpi-value">{value ?? '—'}</div>
                       </div>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                 </div>
 
-                {formError && (
-                  <div className="alert alert-danger alert-dismissible fade show py-2 small" role="alert">
-                    {formError}
-                    <button
-                      type="button"
-                      className="btn-close"
-                      aria-label="Close"
-                      onClick={() => setFormError(null)}
-                    ></button>
-                  </div>
-                )}
-
-                {/* Collapsible Add / Edit Application Form */}
-                {showForm && (
-                  <div className="card mb-4 p-3 bg-white shadow-sm border-0">
-                    <h2 className="h5 mb-3">
-                      {editingId ? 'Edit Application' : 'Add New Application'}
-                    </h2>
-                    <form onSubmit={(e) => void handleSaveApplication(e)}>
-                      <div className="row g-2 mb-3">
-                        <div className="col-md-4">
-                          <input
-                            type="text"
-                            className="form-control"
-                            placeholder="Company (e.g. AMD)"
-                            value={company}
-                            onChange={(e) => setCompany(e.target.value)}
-                            required
-                          />
-                        </div>
-                        <div className="col-md-4">
-                          <input
-                            type="text"
-                            className="form-control"
-                            placeholder="Role (e.g. Software Intern)"
-                            value={role}
-                            onChange={(e) => setRole(e.target.value)}
-                            required
-                          />
-                        </div>
-                        <div className="col-md-4">
-                          <input
-                            type="text"
-                            className="form-control"
-                            placeholder="Location (e.g. Orlando, FL)"
-                            value={location}
-                            onChange={(e) => setLocation(e.target.value)}
-                          />
-                        </div>
-                        <div className="col-md-4">
-                          <select
-                            className="form-select"
-                            value={status}
-                            onChange={(e) => setStatus(e.target.value)}
-                          >
-                            {APPLICATION_STATUSES.map((s) => (
-                              <option key={s} value={s}>
-                                {s}
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-                        <div className="col-md-4">
-                          <input
-                            type="number"
-                            min="0"
-                            step="any"
-                            className="form-control"
-                            placeholder="Hourly Pay ($)"
-                            value={salaryHourly}
-                            onChange={(e) => setSalaryHourly(e.target.value)}
-                          />
-                        </div>
-                        <div className="col-md-4">
-                          <input
-                            type="date"
-                            className="form-control"
-                            value={dateApplied}
-                            onChange={(e) => setDateApplied(e.target.value)}
-                          />
-                        </div>
-                      </div>
-                      <div className="d-flex gap-2">
-                        <button
-                          type="submit"
-                          className="btn btn-primary btn-sm"
-                          disabled={isSaving}
-                        >
-                          {isSaving
-                            ? 'Saving...'
-                            : editingId
-                              ? 'Save Changes'
-                              : 'Add Application'}
-                        </button>
-                        <button
-                          type="button"
-                          className="btn btn-outline-secondary btn-sm"
-                          onClick={resetForm}
-                          disabled={isSaving}
-                        >
-                          Cancel
-                        </button>
-                      </div>
-                    </form>
-                  </div>
-                )}
-
                 {/* Applications Table Card */}
-                <div className="card p-3 bg-white shadow-sm border-0">
+                <div className="card p-3 bg-white shadow-sm border">
                   <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-                    <h2 id="applications" className="h5 mb-0">
-                      Applications
-                    </h2>
-                    <select
-                      className="form-select form-select-sm w-auto"
-                      aria-label="Filter by status"
-                      value={statusFilter}
-                      onChange={(e) => setStatusFilter(e.target.value)}
-                    >
-                      <option value="All">All Statuses</option>
-                      {APPLICATION_STATUSES.map((s) => (
-                        <option key={s} value={s}>
-                          {s}
-                        </option>
-                      ))}
-                    </select>
+                    <div className="d-flex align-items-center gap-2">
+                      <h2 id="applications" className="h5 fw-semibold mb-0">
+                        Applications
+                      </h2>
+                      {!isLoadingApps && (
+                        <span className="text-secondary small tabular-nums">
+                          ({filteredApplications.length})
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="d-flex align-items-center flex-wrap gap-2">
+                      <div className="toolbar-search">
+                        <i
+                          className="bi bi-search toolbar-search-icon"
+                          aria-hidden="true"
+                        ></i>
+                        <input
+                          id="applications-search"
+                          name="applicationsSearch"
+                          type="text"
+                          className="form-control form-control-sm"
+                          placeholder="Search applications..."
+                          aria-label="Search applications"
+                          value={search}
+                          onChange={(e) => setSearch(e.target.value)}
+                        />
+                        {search && (
+                          <button
+                            type="button"
+                            className="toolbar-search-clear"
+                            aria-label="Clear application search"
+                            onClick={() => setSearch('')}
+                          >
+                            <i className="bi bi-x-lg" aria-hidden="true"></i>
+                          </button>
+                        )}
+                      </div>
+
+                      <select
+                        id="applications-status-filter"
+                        name="statusFilter"
+                        className="form-select form-select-sm w-auto"
+                        aria-label="Filter by status"
+                        value={statusFilter}
+                        onChange={(e) => setStatusFilter(e.target.value)}
+                      >
+                        <option value="All">All Statuses</option>
+                        {APPLICATION_STATUSES.map((s) => (
+                          <option key={s} value={s}>
+                            {s}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
                   </div>
 
                   {isLoadingApps ? (
                     <div className="text-center text-secondary py-4">
-                      <div className="spinner-border spinner-border-sm text-primary me-2" role="status">
-                        <span className="visually-hidden">Loading applications...</span>
+                      <div
+                        className="spinner-border spinner-border-sm text-primary me-2"
+                        role="status"
+                      >
+                        <span className="visually-hidden">
+                          Loading applications...
+                        </span>
                       </div>
                       Loading your applications...
                     </div>
@@ -472,8 +474,15 @@ function DashboardUI() {
                   ) : (
                     <ApplicationList
                       applications={filteredApplications}
-                      onEdit={handleStartEdit}
-                      onDelete={(id) => void handleDeleteApplication(id)}
+                      hasActiveFilters={
+                        search.trim() !== '' || statusFilter !== 'All'
+                      }
+                      onClearFilters={() => {
+                        setSearch('');
+                        setStatusFilter('All');
+                      }}
+                      onEdit={handleOpenEditModal}
+                      onDelete={handleRequestDelete}
                     />
                   )}
                 </div>
@@ -481,7 +490,6 @@ function DashboardUI() {
             ) : activeTab === 'email-review' ? (
               <EmailReviewTab
                 applications={matchedApplications}
-                searchQuery={search}
                 forwardingAddress={forwardingAddress}
                 isLoadingAddress={isLoadingAddress}
                 addressError={addressError}
@@ -496,14 +504,38 @@ function DashboardUI() {
                 onDismiss={dismissImport}
               />
             ) : (
-              <ResourcesTab
-                searchQuery={search}
-                onClearSearch={() => setSearch('')}
-              />
+              <ResourcesTab />
             )}
-          </main>
-        </div>
+        </main>
       </div>
+
+      {/* Add / Edit Application Modal */}
+      {formModalState.isOpen && (
+        <ApplicationFormModal
+          initialApplication={formModalState.application}
+          isSaving={isSaving}
+          error={formError}
+          onClearError={() => setFormError(null)}
+          onSave={handleSaveApplication}
+          onClose={handleCloseFormModal}
+        />
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {deleteTarget && (
+        <ConfirmDeleteModal
+          application={deleteTarget}
+          isDeleting={isDeleting}
+          error={deleteError}
+          onConfirm={handleConfirmDelete}
+          onCancel={() => {
+            if (!isDeleting) {
+              setDeleteError(null);
+              setDeleteTarget(null);
+            }
+          }}
+        />
+      )}
     </div>
   );
 }
