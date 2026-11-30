@@ -226,7 +226,6 @@ function EmailReviewTab({
         </div>
       )}
 
-      {/* Pending Email Imports Swipe Deck + Queue */}
       <EmailImportSwipeDeck
         imports={filteredImports}
         isLoading={isLoadingImports}

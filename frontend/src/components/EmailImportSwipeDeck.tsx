@@ -47,22 +47,19 @@ function EmailImportSwipeDeck({
     null,
   );
 
-  // Reaper animation controls
-  const [reaperAction, setReaperAction] = useState<
-    'accept' | 'modify' | null
-  >(null);
-
-  const [reaperTrigger, setReaperTrigger] = useState(0);
-
   const [reaperJumpTrigger, setReaperJumpTrigger] = useState(0);
 
   const [reaperJumpDirection, setReaperJumpDirection] =
     useState<'left' | 'right'>('right');
 
+  const [reaperJumpAction, setReaperJumpAction] =
+    useState<'accept' | 'modify'>('accept');
+
   const startPosRef = useRef<{ x: number; y: number } | null>(null);
 
   const topCard = imports[0];
   const nextCard = imports[1];
+
   const isBusy = Boolean(exitDirection) || Boolean(busyId);
   const trimmedSearch = (searchQuery ?? '').trim();
   const isFiltered = trimmedSearch.length > 0;
@@ -73,6 +70,9 @@ function EmailImportSwipeDeck({
     // Swiping right on a card that requires field confirmation or match selection
     // smoothly opens the Review & Edit modal instead of discarding the card.
     if (direction === 'right' && needsReviewBeforeApprove(topCard)) {
+      setReaperJumpDirection('right');
+      setReaperJumpAction('modify');
+      setReaperJumpTrigger((current) => current + 1);
       setIsDragging(false);
       setDragX(0);
       setDragY(0);
@@ -80,6 +80,11 @@ function EmailImportSwipeDeck({
       onSwipeLeftEdit(topCard, summary.description);
       return;
     }
+
+    // Jump immediately when either swipe begins.
+    setReaperJumpDirection(direction === 'right' ? 'right' : 'left');
+    setReaperJumpAction(direction === 'right' ? 'accept' : 'modify');
+    setReaperJumpTrigger((current) => current + 1);
 
     setExitDirection(direction);
     setIsDragging(false);
@@ -177,10 +182,9 @@ function EmailImportSwipeDeck({
           <div className="swipe-stage mx-auto position-relative">
             {(topCard || import.meta.env.DEV) && (
               <ReaperAnimation
-                action={reaperAction}
-                trigger={reaperTrigger}
                 jumpTrigger={reaperJumpTrigger}
                 jumpDirection={reaperJumpDirection}
+                jumpAction={reaperJumpAction}
               />
             )}
             {!topCard ? (
@@ -389,55 +393,6 @@ function EmailImportSwipeDeck({
                 </div>
               </>
             )}
-          </div>
-        )}
-
-        {/* Development-only Reaper Testing Controls */}
-        {import.meta.env.DEV && (
-          <div className="d-flex flex-wrap justify-content-center gap-2 mb-3">
-            <button
-              type="button"
-              className="btn btn-sm btn-outline-success"
-              onClick={() => {
-                setReaperAction('accept');
-                setReaperTrigger((current) => current + 1);
-              }}
-            >
-              Test Green
-            </button>
-
-            <button
-              type="button"
-              className="btn btn-sm btn-outline-danger"
-              onClick={() => {
-                setReaperAction('modify');
-                setReaperTrigger((current) => current + 1);
-              }}
-            >
-              Test Red
-            </button>
-
-            <button
-              type="button"
-              className="btn btn-sm btn-outline-secondary"
-              onClick={() => {
-                setReaperJumpDirection('left');
-                setReaperJumpTrigger((current) => current + 1);
-              }}
-            >
-              Jump Left
-            </button>
-
-            <button
-              type="button"
-              className="btn btn-sm btn-outline-secondary"
-              onClick={() => {
-                setReaperJumpDirection('right');
-                setReaperJumpTrigger((current) => current + 1);
-              }}
-            >
-              Jump Right
-            </button>
           </div>
         )}
 

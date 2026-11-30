@@ -468,3 +468,8 @@
   width: 100%;
   transform: translateX(-50%);
 }
+
+/* Add space above the Reaper and email swipe deck */
+.swipe-stage {
+  margin-top: 80px;
+}

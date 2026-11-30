@@ -1,9 +1,7 @@
 
-import { useEffect, useRef, useState } from 'react';
-
+import { useEffect, useState } from 'react';
 import reaperApproach from '../assets/reaper/reaper-approach.png';
 import reaperWalk from '../assets/reaper/reaper-walk.png';
-import reaperPrepare from '../assets/reaper/reaper-prepare.png';
 import reaperAccept from '../assets/reaper/reaper-action-accept.png';
 import reaperModify from '../assets/reaper/reaper-action-modify.png';
 
@@ -11,31 +9,22 @@ type ReaperAction = 'accept' | 'modify';
 type JumpDirection = 'left' | 'right';
 
 interface ReaperAnimationProps {
-  action: ReaperAction | null;
-  trigger: number;
   jumpTrigger: number;
   jumpDirection?: JumpDirection;
+  jumpAction?: ReaperAction;
 }
 
-type AnimationPhase =
-  | 'idle'
-  | 'prepare'
-  | 'accept'
-  | 'modify'
-  | 'jump';
+type AnimationPhase = 'idle' | 'jump';
 
 function ReaperAnimation({
-  action,
-  trigger,
   jumpTrigger,
   jumpDirection = 'right',
+  jumpAction,
 }: ReaperAnimationProps) {
   const [idleStep, setIdleStep] = useState(0);
   const [phase, setPhase] = useState<AnimationPhase>('idle');
   const [activeAction, setActiveAction] =
     useState<ReaperAction>('accept');
-
-  const fallbackTimer = useRef<number | null>(null);
 
   // Idle: alternate walking frames every 200ms.
   // First 2 seconds face left, next 2 seconds face right.
@@ -49,44 +38,14 @@ function ReaperAnimation({
     return () => window.clearInterval(interval);
   }, [phase]);
 
-  // Start the scythe reaction.
-  useEffect(() => {
-    if (!action || trigger === 0) return;
-
-    if (fallbackTimer.current !== null) {
-      window.clearTimeout(fallbackTimer.current);
-    }
-
-    setActiveAction(action);
-    setPhase('prepare');
-
-    const prepareTimer = window.setTimeout(() => {
-      setPhase(action);
-    }, 280);
-
-    fallbackTimer.current = window.setTimeout(() => {
-      setPhase('idle');
-    }, 2600);
-
-    return () => {
-      window.clearTimeout(prepareTimer);
-
-      if (fallbackTimer.current !== null) {
-        window.clearTimeout(fallbackTimer.current);
-      }
-    };
-  }, [action, trigger]);
-
   // Jump when the next card arrives.
   useEffect(() => {
     if (jumpTrigger === 0) return;
 
-    if (fallbackTimer.current !== null) {
-      window.clearTimeout(fallbackTimer.current);
-      fallbackTimer.current = null;
-    }
-
-    setPhase('jump');
+    setActiveAction(
+        jumpAction ?? (jumpDirection === 'right' ? 'accept' : 'modify')
+    );
+    setPhase('jump');;
 
     const jumpTimer = window.setTimeout(() => {
       setPhase('idle');
@@ -100,20 +59,13 @@ function ReaperAnimation({
 
   const facingLeft = idleStep < 2;
 
-  // IMPORTANT: The selected colored sprite stays visible
-  // throughout preparation's action and the entire jump.
-  let image = idleFrame;
-
-  if (phase === 'prepare') {
-    image = reaperPrepare;
-  } else if (
-    phase === 'accept' ||
-    phase === 'modify' ||
-    phase === 'jump'
-  ) {
-    image =
-      activeAction === 'accept' ? reaperAccept : reaperModify;
-  }
+  // Use the colored sprite only while jumping.
+const image =
+  phase === 'jump'
+    ? activeAction === 'accept'
+      ? reaperAccept
+      : reaperModify
+    : idleFrame;
 
   const spriteClass =
     phase === 'jump'
@@ -121,24 +73,32 @@ function ReaperAnimation({
       : '';
 
   return (
-    <div
-      className="reaper-animation"
-      aria-hidden="true"
-    >
-      <img
-        src={image}
-        alt=""
-        draggable={false}
-        className={`reaper-animation__sprite ${spriteClass}`}
+    <div className="reaper-animation" aria-hidden="true">
+        <span
         style={{
-          transform:
-            phase === 'idle' && facingLeft
-              ? 'scaleX(-1)'
-              : undefined,
+            display: 'inline-flex',
+            transformOrigin: 'bottom center',           
+            transform:
+            phase === 'jump' && jumpDirection === 'right'
+                ? 'scaleX(-1)'
+                : undefined,
         }}
-      />
+        >
+        <img
+            src={image}
+            alt=""
+            draggable={false}
+            className={`reaper-animation__sprite ${spriteClass}`}
+            style={{
+            transform:
+                phase === 'idle' && facingLeft
+                ? 'scaleX(-1)'
+                : undefined,
+            }}
+        />
+        </span>
     </div>
-  );
+    );
 }
 
 export default ReaperAnimation;
