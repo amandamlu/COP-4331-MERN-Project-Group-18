@@ -1,11 +1,11 @@
 info:
-  name: updates
+  name: List Email Imports
   type: http
-  seq: 5
+  seq: 4
 
 http:
-  method: POST
-  url: https://lamp.alugo.org/api/email/imports/6afbfddc65c41c949ffb7e77/approve
+  method: GET
+  url: "{{baseURL}}/api/email/imports"
   auth: inherit
 
 settings:

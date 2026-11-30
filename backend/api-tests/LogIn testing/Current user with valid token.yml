@@ -5,7 +5,7 @@ info:
 
 http:
   method: GET
-  url: http://localhost:5001/api/auth/me
+  url: "{{baseURL}}/api/auth/me"
   headers:
     - name: Authorization
       value: Bearer {{authToken}}
