@@ -1,4 +1,5 @@
 import { useState, useRef, type PointerEvent } from 'react';
+import ReaperAnimation from './ReaperAnimation';
 import type { ApplicationLookup, EmailImportRecord } from '../types/emailImport';
 import {
   describeMatchAction,
@@ -45,10 +46,20 @@ function EmailImportSwipeDeck({
   const [exitDirection, setExitDirection] = useState<EmailSwipeDirection | null>(
     null,
   );
+
+  const [reaperJumpTrigger, setReaperJumpTrigger] = useState(0);
+
+  const [reaperJumpDirection, setReaperJumpDirection] =
+    useState<'left' | 'right'>('right');
+
+  const [reaperJumpAction, setReaperJumpAction] =
+    useState<'accept' | 'modify'>('accept');
+
   const startPosRef = useRef<{ x: number; y: number } | null>(null);
 
   const topCard = imports[0];
   const nextCard = imports[1];
+
   const isBusy = Boolean(exitDirection) || Boolean(busyId);
   const trimmedSearch = (searchQuery ?? '').trim();
   const isFiltered = trimmedSearch.length > 0;
@@ -59,6 +70,9 @@ function EmailImportSwipeDeck({
     // Swiping right on a card that requires field confirmation or match selection
     // smoothly opens the Review & Edit modal instead of discarding the card.
     if (direction === 'right' && needsReviewBeforeApprove(topCard)) {
+      setReaperJumpDirection('right');
+      setReaperJumpAction('modify');
+      setReaperJumpTrigger((current) => current + 1);
       setIsDragging(false);
       setDragX(0);
       setDragY(0);
@@ -66,6 +80,11 @@ function EmailImportSwipeDeck({
       onSwipeLeftEdit(topCard, summary.description);
       return;
     }
+
+    // Jump immediately when either swipe begins.
+    setReaperJumpDirection(direction === 'right' ? 'right' : 'left');
+    setReaperJumpAction(direction === 'right' ? 'accept' : 'modify');
+    setReaperJumpTrigger((current) => current + 1);
 
     setExitDirection(direction);
     setIsDragging(false);
@@ -161,6 +180,13 @@ function EmailImportSwipeDeck({
           </div>
         ) : (
           <div className="swipe-stage mx-auto position-relative">
+            {(topCard || import.meta.env.DEV) && (
+              <ReaperAnimation
+                jumpTrigger={reaperJumpTrigger}
+                jumpDirection={reaperJumpDirection}
+                jumpAction={reaperJumpAction}
+              />
+            )}
             {!topCard ? (
               isFiltered ? (
                 <div className="card shadow-sm border-0 rounded-4 p-5 text-center bg-white">

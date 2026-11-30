@@ -405,3 +405,71 @@
   transform: translateY(-2px);
   box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1) !important;
 }
+
+
+/* Reaper animation */
+.reaper-animation {
+  position: relative;
+  z-index: 3;
+  height: 150px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.reaper-animation__sprite {
+  height: 140px;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  transform-origin: bottom center;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Jump toward the right */
+.reaper-animation__sprite--jump-right {
+  animation: reaper-jump-right 560ms ease-in-out both;
+}
+
+/* Jump toward the left */
+.reaper-animation__sprite--jump-left {
+  animation: reaper-jump-left 560ms ease-in-out both;
+}
+
+/* Smooth vertical jump */
+.reaper-animation__sprite--jump-right,
+.reaper-animation__sprite--jump-left {
+  animation: reaper-jump 700ms linear both;
+}
+
+@keyframes reaper-jump {
+  0% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-70px);
+  }
+
+  100% {
+    transform: translateY(0);
+  }
+}
+
+/* Position Reaper directly above the active swipe card */
+.swipe-stage > .reaper-animation {
+  position: absolute;
+  top: -125px;
+  left: 50%;
+  width: 100%;
+  transform: translateX(-50%);
+}
+
+/* Add space above the Reaper and email swipe deck */
+.swipe-stage {
+  margin-top: 80px;
+}
