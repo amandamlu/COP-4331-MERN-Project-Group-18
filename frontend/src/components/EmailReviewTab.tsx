@@ -157,7 +157,7 @@ function EmailReviewTab({
       <div className="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center gap-2 pb-2 mb-3 border-bottom">
         <div className="d-flex align-items-center gap-2">
           <h1 className="h2 mb-0">Email Review</h1>
-          <span className="badge bg-light text-secondary border fw-medium tabular-nums">
+          <span className="badge bg-surface-inset text-secondary border fw-medium tabular-nums">
             {imports.length} pending
           </span>
         </div>

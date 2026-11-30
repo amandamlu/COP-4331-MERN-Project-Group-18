@@ -49,7 +49,7 @@ function ResourceCard({
 
   return (
     <div className="col">
-      <div className="card h-100 shadow-sm border-0 bg-white resource-card position-relative">
+      <div className="card h-100 shadow-sm border-0 bg-surface resource-card position-relative">
         <div className="card-body d-flex flex-column">
           {showCategoryBadge && (
             <div className="mb-2">
@@ -59,7 +59,7 @@ function ResourceCard({
             </div>
           )}
 
-          <h3 className="h6 fw-bold mb-2 text-dark">{resource.Title}</h3>
+          <h3 className="h6 fw-bold mb-2 text-body">{resource.Title}</h3>
 
           <p className="small text-secondary mb-3 flex-grow-1">
             {resource.Description}

@@ -5,6 +5,7 @@ import ApplicationList, { type ApplicationData } from './ApplicationList';
 import ConfirmDeleteModal from './ConfirmDeleteModal';
 import EmailReviewTab from './EmailReviewTab';
 import ResourcesTab from './ResourcesTab';
+import ThemeToggle from './ThemeToggle';
 import {
   useDashboardApplications,
   type SaveApplicationInput,
@@ -235,7 +236,7 @@ function DashboardUI() {
 
   return (
     <div className="dashboard-wrapper">
-      {/* Clean Light Top Header */}
+      {/* Clean Top Header */}
       <header className="splint-header sticky-top d-flex align-items-center px-3 px-md-4">
         <a className="splint-brand" href="/dashboard">
           <img
@@ -251,20 +252,23 @@ function DashboardUI() {
             <>
               <span className="text-secondary small d-flex align-items-center gap-1">
                 <i className="bi bi-person text-muted" aria-hidden="true"></i>
-                <span className="fw-medium text-dark">{currentUserLabel}</span>
+                <span className="fw-medium text-body">{currentUserLabel}</span>
               </span>
               <span className="splint-user-divider" aria-hidden="true"></span>
             </>
           )}
 
-          <button
-            type="button"
-            className="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1"
-            onClick={handleSignOut}
-          >
-            <i className="bi bi-box-arrow-right" aria-hidden="true"></i>
-            <span>Sign out</span>
-          </button>
+          <div className="d-flex align-items-center gap-2">
+            <ThemeToggle />
+            <button
+              type="button"
+              className="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1"
+              onClick={handleSignOut}
+            >
+              <i className="bi bi-box-arrow-right" aria-hidden="true"></i>
+              <span>Sign out</span>
+            </button>
+          </div>
         </div>
       </header>
 
@@ -392,7 +396,7 @@ function DashboardUI() {
                 </div>
 
                 {/* Applications Table Card */}
-                <div className="card p-3 bg-white shadow-sm border">
+                <div className="card p-3 bg-surface shadow-sm border">
                   <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
                     <div className="d-flex align-items-center gap-2">
                       <h2 id="applications" className="h5 fw-semibold mb-0">
@@ -468,7 +472,7 @@ function DashboardUI() {
                       <span>{appsError}</span>
                       <button
                         type="button"
-                        className="btn btn-sm btn-outline-dark"
+                        className="btn btn-sm btn-outline-secondary"
                         onClick={() => void refreshApplications()}
                       >
                         Retry

@@ -151,7 +151,7 @@ const VerifyEmailPage = () => {
           <div className="mb-4">
             <label
               htmlFor="resendEmail"
-              className="form-label small fw-semibold text-dark"
+              className="form-label small fw-semibold text-body"
             >
               Email Address
             </label>

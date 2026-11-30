@@ -5,9 +5,12 @@ import 'bootstrap-icons/font/bootstrap-icons.css';
 import 'bootstrap';
 import './index.css';
 import App from './App.tsx';
+import { ThemeProvider } from './context/ThemeProvider.tsx';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <ThemeProvider>
+      <App />
+    </ThemeProvider>
   </StrictMode>,
 );

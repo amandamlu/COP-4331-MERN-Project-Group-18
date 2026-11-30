@@ -74,7 +74,7 @@ function ApplicationFormModal({
       }}
     >
       <div className="app-modal-dialog card shadow-lg border-0 rounded-4">
-        <div className="card-header bg-white border-bottom d-flex justify-content-between align-items-center py-3 px-4 rounded-top-4">
+        <div className="card-header bg-surface border-bottom d-flex justify-content-between align-items-center py-3 px-4 rounded-top-4">
           <h2 id="app-form-modal-title" className="h5 fw-bold mb-0">
             <i
               className={`bi ${
@@ -230,7 +230,7 @@ function ApplicationFormModal({
             </div>
           </div>
 
-          <div className="card-footer bg-white border-top d-flex justify-content-end gap-2 py-3 px-4 rounded-bottom-4">
+          <div className="card-footer bg-surface border-top d-flex justify-content-end gap-2 py-3 px-4 rounded-bottom-4">
             <button
               type="button"
               className="btn btn-outline-secondary btn-sm"

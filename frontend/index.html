@@ -6,6 +6,23 @@
     <link rel="apple-touch-icon" href="/favicon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>SPLINT</title>
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('splint-theme');
+          var savedBs = localStorage.getItem('splint-bs-theme');
+          var theme = saved || 'light';
+          var bsTheme =
+            savedBs === 'dark' || (!savedBs && theme === 'dark')
+              ? 'dark'
+              : 'light';
+          document.documentElement.setAttribute('data-theme', theme);
+          document.documentElement.setAttribute('data-bs-theme', bsTheme);
+        } catch (_) {
+          // Ignore storage access failures in private browsing modes
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
