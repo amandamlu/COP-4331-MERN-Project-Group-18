@@ -73,7 +73,7 @@ const LoginPage = () => {
         <div className="mb-3">
           <label
             htmlFor="login"
-            className="form-label small fw-semibold text-dark"
+            className="form-label small fw-semibold text-body"
           >
             Username or Email
           </label>
@@ -94,7 +94,7 @@ const LoginPage = () => {
           <div className="d-flex justify-content-between align-items-center mb-1">
             <label
               htmlFor="password"
-              className="form-label small fw-semibold text-dark mb-0"
+              className="form-label small fw-semibold text-body mb-0"
             >
               Password
             </label>

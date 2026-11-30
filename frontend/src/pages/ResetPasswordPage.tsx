@@ -131,7 +131,7 @@ const ResetPasswordPage = () => {
           <div className="mb-4">
             <label
               htmlFor="resetEmail"
-              className="form-label small fw-semibold text-dark"
+              className="form-label small fw-semibold text-body"
             >
               Email Address
             </label>
@@ -197,7 +197,7 @@ const ResetPasswordPage = () => {
           <div className="mb-3">
             <label
               htmlFor="newPassword"
-              className="form-label small fw-semibold text-dark"
+              className="form-label small fw-semibold text-body"
             >
               New Password
             </label>
@@ -217,7 +217,7 @@ const ResetPasswordPage = () => {
           <div className="mb-4">
             <label
               htmlFor="confirmNewPassword"
-              className="form-label small fw-semibold text-dark"
+              className="form-label small fw-semibold text-body"
             >
               Confirm New Password
             </label>

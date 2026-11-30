@@ -350,7 +350,7 @@ function EmailImportEditModal({
       }}
     >
       <div className="email-edit-dialog card shadow-lg border-0 rounded-4">
-        <div className="card-header bg-white border-bottom d-flex justify-content-between align-items-center py-3 px-4 rounded-top-4">
+        <div className="card-header bg-surface border-bottom d-flex justify-content-between align-items-center py-3 px-4 rounded-top-4">
           <div>
             <h2 id="email-edit-modal-title" className="h5 fw-bold mb-0">
               <i className="bi bi-pencil-square text-primary me-2"></i>
@@ -386,7 +386,7 @@ function EmailImportEditModal({
             )}
 
             {/* Suggested Match Banner */}
-            <div className="p-3 rounded-3 bg-light border mb-3">
+            <div className="p-3 rounded-3 bg-surface-inset border mb-3">
               <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-1">
                 <span className="small fw-semibold text-uppercase text-secondary">
                   Suggested Action
@@ -395,7 +395,7 @@ function EmailImportEditModal({
                   {matchSummary.badgeLabel}
                 </span>
               </div>
-              <p className="small mb-0 text-dark">{matchSummary.description}</p>
+              <p className="small mb-0 text-body">{matchSummary.description}</p>
             </div>
 
             {/* Editable Extracted Fields */}
@@ -537,7 +537,7 @@ function EmailImportEditModal({
                       <label
                         key={candidateId}
                         className={`form-check p-2 ps-4 rounded border mb-0 ${
-                          isStatusCompatible ? 'bg-white' : 'bg-light opacity-75'
+                          isStatusCompatible ? 'bg-surface' : 'bg-surface-inset opacity-75'
                         }`}
                         style={{
                           cursor: isStatusCompatible ? 'pointer' : 'not-allowed',
@@ -576,7 +576,7 @@ function EmailImportEditModal({
 
                   {canCreateNewChoice && (
                     <label
-                      className="form-check p-2 ps-4 rounded bg-white border mb-0"
+                      className="form-check p-2 ps-4 rounded bg-surface border mb-0"
                       style={{ cursor: 'pointer' }}
                     >
                       <input
@@ -600,7 +600,7 @@ function EmailImportEditModal({
             )}
 
             {/* Collapsible Original Email Content */}
-            <div className="border rounded-3 p-3 bg-light">
+            <div className="border rounded-3 p-3 bg-surface-inset">
               <div className="d-flex justify-content-between align-items-center">
                 <div className="small">
                   <strong>From:</strong> {record.From || 'Unknown sender'}
@@ -638,7 +638,7 @@ function EmailImportEditModal({
             </div>
           </div>
 
-          <div className="card-footer bg-white border-top d-flex justify-content-between align-items-center flex-wrap gap-2 py-3 px-4 rounded-bottom-4">
+          <div className="card-footer bg-surface border-top d-flex justify-content-between align-items-center flex-wrap gap-2 py-3 px-4 rounded-bottom-4">
             <button
               type="button"
               className="btn btn-outline-danger btn-sm"

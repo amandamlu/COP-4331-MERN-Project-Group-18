@@ -151,7 +151,7 @@ function EmailImportSwipeDeck({
         {/* Loading / Error / Card Stack */}
         {isLoading ? (
           <div className="swipe-stage mx-auto">
-            <div className="card shadow-sm border-0 rounded-4 p-5 text-center bg-white">
+            <div className="card shadow-sm border-0 rounded-4 p-5 text-center bg-surface">
               <div className="spinner-border text-primary mx-auto mb-3" role="status">
                 <span className="visually-hidden">Loading pending email imports...</span>
               </div>
@@ -160,7 +160,7 @@ function EmailImportSwipeDeck({
           </div>
         ) : error ? (
           <div className="swipe-stage mx-auto">
-            <div className="card shadow-sm border-0 rounded-4 p-4 text-center bg-white">
+            <div className="card shadow-sm border-0 rounded-4 p-4 text-center bg-surface">
               <div className="text-danger mb-2">
                 <i className="bi bi-exclamation-octagon display-6"></i>
               </div>
@@ -189,7 +189,7 @@ function EmailImportSwipeDeck({
             )}
             {!topCard ? (
               isFiltered ? (
-                <div className="card shadow-sm border-0 rounded-4 p-5 text-center bg-white">
+                <div className="card shadow-sm border-0 rounded-4 p-5 text-center bg-surface">
                   <div className="mb-3 text-secondary">
                     <i className="bi bi-search display-5"></i>
                   </div>
@@ -210,7 +210,7 @@ function EmailImportSwipeDeck({
                   )}
                 </div>
               ) : (
-                <div className="card shadow-sm border-0 rounded-4 p-5 text-center bg-white">
+                <div className="card shadow-sm border-0 rounded-4 p-5 text-center bg-surface">
                   <div className="mb-3 text-secondary">
                     <i className="bi bi-check2-all display-4 text-success"></i>
                   </div>
@@ -236,7 +236,7 @@ function EmailImportSwipeDeck({
                 {/* Next Card Preview Underneath */}
                 {nextCard && (
                   <div
-                    className="card shadow-sm border-0 rounded-4 p-4 bg-white swipe-card-next"
+                    className="card shadow-sm border-0 rounded-4 p-4 bg-surface swipe-card-next"
                     aria-hidden="true"
                   >
                     <div className="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
@@ -269,7 +269,7 @@ function EmailImportSwipeDeck({
                 {/* Active Draggable Top Card */}
                 <div
                   key={topCard._id}
-                  className="card shadow border-0 rounded-4 p-4 bg-white swipe-card position-relative"
+                  className="card shadow border-0 rounded-4 p-4 bg-surface swipe-card position-relative"
                   style={{
                     transform: `translate(${effectiveX}px, ${effectiveY}px) rotate(${rotation}deg)`,
                     transition: isDragging
@@ -339,7 +339,7 @@ function EmailImportSwipeDeck({
                   {/* Clean Inline Action Callout */}
                   {topMatch && (
                     <div
-                      className={`p-2 px-3 rounded-3 bg-light border-start border-4 mb-3 ${
+                      className={`p-2 px-3 rounded-3 bg-surface-inset border-start border-4 mb-3 ${
                         topMatch.requiresAction
                           ? 'border-warning'
                           : topCard.Match?.action === 'create'
@@ -352,13 +352,13 @@ function EmailImportSwipeDeck({
                           {topMatch.badgeLabel}
                         </span>
                       </div>
-                      <div className="small text-dark">{topMatch.description}</div>
+                      <div className="small text-body">{topMatch.description}</div>
                     </div>
                   )}
 
                   {/* Compact Email Metadata */}
                   <div className="px-1 mb-2">
-                    <div className="fw-semibold text-dark small mb-1 text-truncate" title={topCard.Subject || '(No subject)'}>
+                    <div className="fw-semibold text-body small mb-1 text-truncate" title={topCard.Subject || '(No subject)'}>
                       <i className="bi bi-envelope-open me-2 text-primary"></i>
                       {topCard.Subject || '(No subject)'}
                     </div>
@@ -450,13 +450,13 @@ function EmailImportSwipeDeck({
 
       {/* Right Column: Up Next Queue */}
       <div className="col-12 col-lg-5">
-        <div className="card shadow-sm border-0 bg-white">
+        <div className="card shadow-sm border-0 bg-surface">
           <div className="card-body">
             <div className="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
               <h2 className="h6 fw-bold text-uppercase text-secondary mb-0">
                 Up Next in Queue
               </h2>
-              <span className="badge rounded-pill bg-light text-secondary border">
+              <span className="badge rounded-pill bg-surface-inset text-secondary border">
                 {error ? 0 : Math.max(0, imports.length - 1)}
               </span>
             </div>
@@ -484,7 +484,7 @@ function EmailImportSwipeDeck({
                     >
                       <div className="d-flex justify-content-between align-items-start gap-2">
                         <div className="min-w-0">
-                          <div className="fw-semibold text-dark text-truncate">
+                          <div className="fw-semibold text-body text-truncate">
                             {item.Parsed?.company || 'Unknown Company'}
                           </div>
                           <div className="small text-secondary text-truncate">

@@ -42,7 +42,7 @@ function ConfirmDeleteModal({
       }}
     >
       <div className="confirm-modal-dialog card shadow-lg border-0 rounded-4">
-        <div className="card-header bg-white border-bottom d-flex justify-content-between align-items-center py-3 px-4 rounded-top-4">
+        <div className="card-header bg-surface border-bottom d-flex justify-content-between align-items-center py-3 px-4 rounded-top-4">
           <h2 id="confirm-delete-modal-title" className="h5 fw-bold mb-0">
             <i className="bi bi-exclamation-triangle text-danger me-2"></i>
             Delete Application
@@ -64,13 +64,13 @@ function ConfirmDeleteModal({
           )}
           <p className="mb-0 text-secondary">
             Are you sure you want to delete{' '}
-            <strong className="text-dark">{application.company}</strong> —{' '}
+            <strong className="text-body">{application.company}</strong> —{' '}
             {application.role}? Any associated contacts will also be permanently
             deleted.
           </p>
         </div>
 
-        <div className="card-footer bg-white border-top d-flex justify-content-end gap-2 py-3 px-4 rounded-bottom-4">
+        <div className="card-footer bg-surface border-top d-flex justify-content-end gap-2 py-3 px-4 rounded-bottom-4">
           <button
             type="button"
             className="btn btn-outline-secondary btn-sm"

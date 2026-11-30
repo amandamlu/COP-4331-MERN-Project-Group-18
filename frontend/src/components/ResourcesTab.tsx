@@ -69,7 +69,7 @@ function ResourcesTab() {
       </div>
 
       {/* Category & Scoped Search Bar */}
-      <div className="card shadow-sm border bg-white p-3 mb-4">
+      <div className="card shadow-sm border bg-surface p-3 mb-4">
         <div className="d-flex justify-content-between align-items-center flex-wrap gap-2">
           <div className="d-flex flex-wrap gap-2">
             <button
@@ -169,14 +169,14 @@ function ResourcesTab() {
           <span>{error}</span>
           <button
             type="button"
-            className="btn btn-sm btn-outline-dark"
+            className="btn btn-sm btn-outline-secondary"
             onClick={refreshResources}
           >
             Retry
           </button>
         </div>
       ) : resources.length === 0 ? (
-        <div className="card shadow-sm border-0 rounded-4 p-5 text-center bg-white">
+        <div className="card shadow-sm border-0 rounded-4 p-5 text-center bg-surface">
           <div className="mb-3 text-secondary">
             <i className="bi bi-book display-4"></i>
           </div>

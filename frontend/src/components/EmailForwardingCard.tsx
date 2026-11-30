@@ -42,13 +42,13 @@ function EmailForwardingCard({
   }
 
   return (
-    <div className="card shadow-sm border-0 bg-white mb-4">
+    <div className="card shadow-sm border-0 bg-surface mb-4">
       <div className="card-body py-2 px-3">
         <div className="d-flex flex-column flex-xl-row align-items-xl-center justify-content-between gap-2">
           <div className="d-flex align-items-center gap-2 flex-shrink-0">
             <i className="bi bi-envelope-at text-primary fs-5"></i>
             <div>
-              <div className="fw-semibold text-dark small lh-sm">
+              <div className="fw-semibold text-body small lh-sm">
                 Forwarding Address
               </div>
               <div className="text-secondary" style={{ fontSize: '0.75rem' }}>
@@ -76,7 +76,7 @@ function EmailForwardingCard({
                 </span>
                 <button
                   type="button"
-                  className="btn btn-sm btn-outline-dark py-0 px-2"
+                  className="btn btn-sm btn-outline-secondary py-0 px-2"
                   onClick={onRetry}
                 >
                   Retry
@@ -88,7 +88,7 @@ function EmailForwardingCard({
                   id="forwarding-address-input"
                   name="forwardingAddress"
                   type="text"
-                  className="form-control font-monospace bg-light"
+                  className="form-control font-monospace bg-surface-inset"
                   style={{ fontSize: '0.8125rem' }}
                   value={address ?? ''}
                   readOnly

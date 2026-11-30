@@ -154,7 +154,7 @@ function ApplicationList({
           ) : (
             sortedApplications.map((app) => (
               <tr key={app.id} className="app-row">
-                <td className="fw-semibold text-dark">{app.company}</td>
+                <td className="fw-semibold text-body">{app.company}</td>
                 <td>{app.role}</td>
                 <td>{app.location || '—'}</td>
                 <td>

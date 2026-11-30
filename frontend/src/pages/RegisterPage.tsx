@@ -97,7 +97,7 @@ const RegisterPage = () => {
           <div className="col-sm-6">
             <label
               htmlFor="firstName"
-              className="form-label small fw-semibold text-dark"
+              className="form-label small fw-semibold text-body"
             >
               First Name
             </label>
@@ -117,7 +117,7 @@ const RegisterPage = () => {
           <div className="col-sm-6">
             <label
               htmlFor="lastName"
-              className="form-label small fw-semibold text-dark"
+              className="form-label small fw-semibold text-body"
             >
               Last Name
             </label>
@@ -138,7 +138,7 @@ const RegisterPage = () => {
         <div className="mb-3">
           <label
             htmlFor="username"
-            className="form-label small fw-semibold text-dark"
+            className="form-label small fw-semibold text-body"
           >
             Username
           </label>
@@ -158,7 +158,7 @@ const RegisterPage = () => {
         <div className="mb-3">
           <label
             htmlFor="email"
-            className="form-label small fw-semibold text-dark"
+            className="form-label small fw-semibold text-body"
           >
             Email Address
           </label>
@@ -178,7 +178,7 @@ const RegisterPage = () => {
         <div className="mb-3">
           <label
             htmlFor="password"
-            className="form-label small fw-semibold text-dark"
+            className="form-label small fw-semibold text-body"
           >
             Password
           </label>
@@ -198,7 +198,7 @@ const RegisterPage = () => {
         <div className="mb-4">
           <label
             htmlFor="confirmPassword"
-            className="form-label small fw-semibold text-dark"
+            className="form-label small fw-semibold text-body"
           >
             Confirm Password
           </label>
