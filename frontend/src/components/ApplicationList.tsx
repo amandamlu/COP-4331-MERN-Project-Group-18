@@ -153,7 +153,7 @@ function ApplicationList({
             </tr>
           ) : (
             sortedApplications.map((app) => (
-              <tr key={app.id}>
+              <tr key={app.id} className="app-row">
                 <td className="fw-semibold text-dark">{app.company}</td>
                 <td>{app.role}</td>
                 <td>{app.location || '—'}</td>
@@ -169,11 +169,11 @@ function ApplicationList({
                   {formatApplicationDate(app.dateApplied)}
                 </td>
                 <td>
-                  <div className="d-flex gap-1">
+                  <div className="d-flex gap-1 app-row-actions">
                     {onEdit && (
                       <button
                         type="button"
-                        className="btn btn-sm btn-outline-primary"
+                        className="btn-ghost-action btn-ghost-edit"
                         onClick={() => onEdit(app)}
                         aria-label={`Edit ${app.company}`}
                         title="Edit"
@@ -184,7 +184,7 @@ function ApplicationList({
 
                     <button
                       type="button"
-                      className="btn btn-sm btn-outline-danger"
+                      className="btn-ghost-action btn-ghost-delete"
                       onClick={() => onDelete(app)}
                       aria-label={`Delete ${app.company}`}
                       title="Delete"

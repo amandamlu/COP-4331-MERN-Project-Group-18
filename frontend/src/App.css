@@ -39,9 +39,9 @@
 }
 
 .splint-brand-logo {
-  width: 28px;
-  height: 28px;
-  border-radius: 6px;
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
   object-fit: contain;
 }
 
@@ -239,9 +239,65 @@
   font-variant-numeric: tabular-nums;
 }
 
+.badge-status-applied {
+  background-color: #0891b2;
+  color: #ffffff;
+}
+
+/* Applications Table Row-Hover Ghost Actions */
+.app-row-actions {
+  opacity: 0.4;
+  transition: opacity 0.15s ease;
+}
+
+.app-row:hover .app-row-actions,
+.app-row:focus-within .app-row-actions {
+  opacity: 1;
+}
+
+.btn-ghost-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #64748b;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.btn-ghost-edit:hover,
+.btn-ghost-edit:focus-visible {
+  color: #0d6efd;
+  background-color: rgba(13, 110, 253, 0.1);
+}
+
+.btn-ghost-delete:hover,
+.btn-ghost-delete:focus-visible {
+  color: #dc3545;
+  background-color: rgba(220, 53, 69, 0.1);
+}
+
 /* Email Review Layout & Swipe Deck */
 .email-review-workspace {
   max-width: 1060px;
+}
+
+@media (min-width: 992px) {
+  .swipe-deck-sticky {
+    position: sticky;
+    top: 76px;
+  }
+}
+
+.up-next-list {
+  max-height: 500px;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  padding-right: 0.75rem;
 }
 
 .swipe-stage {
@@ -404,4 +460,72 @@
 .resource-card:focus-within {
   transform: translateY(-2px);
   box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1) !important;
+}
+
+
+/* Reaper animation */
+.reaper-animation {
+  position: relative;
+  z-index: 3;
+  height: 150px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.reaper-animation__sprite {
+  height: 140px;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  transform-origin: bottom center;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Jump toward the right */
+.reaper-animation__sprite--jump-right {
+  animation: reaper-jump-right 560ms ease-in-out both;
+}
+
+/* Jump toward the left */
+.reaper-animation__sprite--jump-left {
+  animation: reaper-jump-left 560ms ease-in-out both;
+}
+
+/* Smooth vertical jump */
+.reaper-animation__sprite--jump-right,
+.reaper-animation__sprite--jump-left {
+  animation: reaper-jump 700ms linear both;
+}
+
+@keyframes reaper-jump {
+  0% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-70px);
+  }
+
+  100% {
+    transform: translateY(0);
+  }
+}
+
+/* Position Reaper directly above the active swipe card */
+.swipe-stage > .reaper-animation {
+  position: absolute;
+  top: -125px;
+  left: 50%;
+  width: 100%;
+  transform: translateX(-50%);
+}
+
+/* Add space above the Reaper and email swipe deck */
+.swipe-stage {
+  margin-top: 80px;
 }

@@ -1,4 +1,5 @@
 import { useState, useRef, type PointerEvent } from 'react';
+import ReaperAnimation from './ReaperAnimation';
 import type { ApplicationLookup, EmailImportRecord } from '../types/emailImport';
 import {
   describeMatchAction,
@@ -45,10 +46,20 @@ function EmailImportSwipeDeck({
   const [exitDirection, setExitDirection] = useState<EmailSwipeDirection | null>(
     null,
   );
+
+  const [reaperJumpTrigger, setReaperJumpTrigger] = useState(0);
+
+  const [reaperJumpDirection, setReaperJumpDirection] =
+    useState<'left' | 'right'>('right');
+
+  const [reaperJumpAction, setReaperJumpAction] =
+    useState<'accept' | 'modify'>('accept');
+
   const startPosRef = useRef<{ x: number; y: number } | null>(null);
 
   const topCard = imports[0];
   const nextCard = imports[1];
+
   const isBusy = Boolean(exitDirection) || Boolean(busyId);
   const trimmedSearch = (searchQuery ?? '').trim();
   const isFiltered = trimmedSearch.length > 0;
@@ -59,6 +70,9 @@ function EmailImportSwipeDeck({
     // Swiping right on a card that requires field confirmation or match selection
     // smoothly opens the Review & Edit modal instead of discarding the card.
     if (direction === 'right' && needsReviewBeforeApprove(topCard)) {
+      setReaperJumpDirection('right');
+      setReaperJumpAction('modify');
+      setReaperJumpTrigger((current) => current + 1);
       setIsDragging(false);
       setDragX(0);
       setDragY(0);
@@ -66,6 +80,11 @@ function EmailImportSwipeDeck({
       onSwipeLeftEdit(topCard, summary.description);
       return;
     }
+
+    // Jump immediately when either swipe begins.
+    setReaperJumpDirection(direction === 'right' ? 'right' : 'left');
+    setReaperJumpAction(direction === 'right' ? 'accept' : 'modify');
+    setReaperJumpTrigger((current) => current + 1);
 
     setExitDirection(direction);
     setIsDragging(false);
@@ -127,7 +146,7 @@ function EmailImportSwipeDeck({
     <div className="email-review-workspace">
       <div className="row g-4 align-items-start">
         {/* Left Column: Swipe Card Stack + Action Buttons */}
-        <div className="col-12 col-lg-7">
+        <div className="col-12 col-lg-7 swipe-deck-sticky">
 
         {/* Loading / Error / Card Stack */}
         {isLoading ? (
@@ -161,6 +180,13 @@ function EmailImportSwipeDeck({
           </div>
         ) : (
           <div className="swipe-stage mx-auto position-relative">
+            {(topCard || import.meta.env.DEV) && (
+              <ReaperAnimation
+                jumpTrigger={reaperJumpTrigger}
+                jumpDirection={reaperJumpDirection}
+                jumpAction={reaperJumpAction}
+              />
+            )}
             {!topCard ? (
               isFiltered ? (
                 <div className="card shadow-sm border-0 rounded-4 p-5 text-center bg-white">
@@ -431,11 +457,15 @@ function EmailImportSwipeDeck({
                 Up Next in Queue
               </h2>
               <span className="badge rounded-pill bg-light text-secondary border">
-                {Math.max(0, imports.length - 1)}
+                {error ? 0 : Math.max(0, imports.length - 1)}
               </span>
             </div>
 
-            {imports.length <= 1 ? (
+            {error ? (
+              <p className="text-secondary small mb-0 text-center py-3">
+                Unable to load queued emails.
+              </p>
+            ) : imports.length <= 1 ? (
               <p className="text-secondary small mb-0 text-center py-3">
                 {imports.length === 1
                   ? 'You are viewing the last pending email.'
@@ -444,7 +474,7 @@ function EmailImportSwipeDeck({
                     : 'No queued emails waiting.'}
               </p>
             ) : (
-              <div className="list-group list-group-flush">
+              <div className="list-group list-group-flush up-next-list">
                 {imports.slice(1).map((item) => {
                   const summary = describeMatchAction(item, appById);
                   return (

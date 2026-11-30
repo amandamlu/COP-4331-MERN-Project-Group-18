@@ -96,13 +96,13 @@ function ApplicationFormModal({
           <div className="card-body px-4 py-3 app-modal-body">
             {error && (
               <div
-                className="alert alert-danger alert-dismissible fade show py-2 small mb-3"
+                className="alert alert-danger d-flex align-items-center justify-content-between gap-2 fade show py-2 px-3 small mb-3"
                 role="alert"
               >
-                {error}
+                <span>{error}</span>
                 <button
                   type="button"
-                  className="btn-close"
+                  className="btn-close flex-shrink-0"
                   aria-label="Dismiss error"
                   onClick={onClearError}
                 ></button>
