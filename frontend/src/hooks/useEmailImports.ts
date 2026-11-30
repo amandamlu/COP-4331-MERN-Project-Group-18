@@ -34,6 +34,25 @@ function mapApplicationLookup(doc: BackendApplication): ApplicationLookup {
   };
 }
 
+/**
+ * Hydrates pending email imports via the detail endpoint so Match reflects
+ * the user's current applications rather than stale list-time snapshots.
+ */
+async function hydratePendingMatches(
+  records: EmailImportRecord[],
+): Promise<EmailImportRecord[]> {
+  if (records.length === 0) return records;
+  const settled = await Promise.allSettled(
+    records.map((rec) =>
+      apiFetch<EmailImportRecord>(`/api/email/imports/${rec._id}`),
+    ),
+  );
+  return records.map((rec, idx) => {
+    const res = settled[idx];
+    return res.status === 'fulfilled' ? { ...rec, ...res.value } : rec;
+  });
+}
+
 export function useEmailImports() {
   const [forwardingAddress, setForwardingAddress] = useState<string | null>(null);
   const [isLoadingAddress, setIsLoadingAddress] = useState(true);
@@ -85,11 +104,13 @@ export function useEmailImports() {
     setIsLoadingImports(true);
     setImportsError(null);
     try {
-      const result = await apiFetch<EmailImportListResponse>(
-        '/api/email/imports?page=1&limit=50',
-      );
-      setImports(result.data || []);
-      setTotalPending(result.total ?? result.data?.length ?? 0);
+      const [result] = await Promise.all([
+        apiFetch<EmailImportListResponse>('/api/email/imports?page=1&limit=50'),
+        refreshApplicationLookup(),
+      ]);
+      const hydrated = await hydratePendingMatches(result.data || []);
+      setImports(hydrated);
+      setTotalPending(result.total ?? hydrated.length);
     } catch (err) {
       const message =
         err instanceof ApiError
@@ -99,7 +120,7 @@ export function useEmailImports() {
     } finally {
       setIsLoadingImports(false);
     }
-  }, []);
+  }, [refreshApplicationLookup]);
 
   useEffect(() => {
     let cancelled = false;
@@ -130,8 +151,10 @@ export function useEmailImports() {
           '/api/email/imports?page=1&limit=50',
         );
         if (cancelled) return;
-        setImports(result.data || []);
-        setTotalPending(result.total ?? result.data?.length ?? 0);
+        const hydrated = await hydratePendingMatches(result.data || []);
+        if (cancelled) return;
+        setImports(hydrated);
+        setTotalPending(result.total ?? hydrated.length);
         setImportsError(null);
       } catch (err) {
         if (cancelled) return;
