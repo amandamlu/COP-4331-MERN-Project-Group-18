@@ -35,6 +35,13 @@ export const THEMES = [
     bsTheme: 'dark',
     swatch: '#0f172a',
   },
+  {
+    id: 'wood',
+    label: 'Wood Grain',
+    icon: 'bi-tree',
+    bsTheme: 'light',
+    swatch: '#795238',
+  },
 ] as const satisfies readonly ThemeDefinition[];
 
 export type Theme = (typeof THEMES)[number]['id'];
