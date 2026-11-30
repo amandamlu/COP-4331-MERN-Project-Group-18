@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { SubmitEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import AuthLayout from '../components/AuthLayout';
 import { API_BASE_URL } from '../config/api';
 
 const ResetPasswordPage = () => {
@@ -100,100 +101,155 @@ const ResetPasswordPage = () => {
     }
   }
 
+  const title = !token
+    ? 'Reset password'
+    : resetComplete
+      ? 'Password updated'
+      : 'Choose a new password';
+
+  const subtitle = !token
+    ? "Enter your account email and we'll send you a password reset link."
+    : resetComplete
+      ? 'Your password has been reset.'
+      : 'Enter a new password of at least 8 characters for your account.';
+
   return (
-    <div className="container app-container py-3">
-      <main className="mx-auto mt-4" style={{ maxWidth: '420px' }}>
-        <h2 className="text-center mb-4">Reset Password</h2>
-
-        {!token ? (
-          <form onSubmit={handleRequestLink}>
-            <div className="mb-3">
-              <label htmlFor="resetEmail" className="form-label">
-                Email Address
-              </label>
-              <input
-                type="email"
-                id="resetEmail"
-                className="form-control"
-                placeholder="Enter your account email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
+    <AuthLayout title={title} subtitle={subtitle}>
+      {!token ? (
+        <form onSubmit={handleRequestLink}>
+          {error && (
+            <div className="alert alert-danger py-2 small mb-3" role="alert">
+              {error}
             </div>
+          )}
+          {message && (
+            <div className="alert alert-success py-2 small mb-3" role="status">
+              {message}
+            </div>
+          )}
 
-            <button
-              type="submit"
-              className="btn btn-primary w-100"
-              disabled={isSubmitting}
+          <div className="mb-4">
+            <label
+              htmlFor="resetEmail"
+              className="form-label small fw-semibold text-dark"
             >
-              {isSubmitting ? 'Sending...' : 'Send Reset Link'}
-            </button>
+              Email Address
+            </label>
+            <input
+              type="email"
+              id="resetEmail"
+              name="email"
+              autoComplete="email"
+              className="form-control"
+              placeholder="Enter your account email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+          </div>
 
-            {error && <p className="text-danger text-center mt-3">{error}</p>}
-            {message && <p className="text-success text-center mt-3">{message}</p>}
+          <button
+            type="submit"
+            className="btn btn-primary w-100 fw-semibold"
+            disabled={isSubmitting}
+          >
+            {isSubmitting ? 'Sending...' : 'Send Reset Link'}
+          </button>
 
-            <p className="text-center mt-3">
-              <Link to="/login">Back to Sign In</Link>
-            </p>
-          </form>
-        ) : resetComplete ? (
-          <div className="text-center">
-            <p className="text-success mb-3">{message}</p>
-            <Link to="/login" className="btn btn-primary w-100">
-              Sign In with New Password
+          <div className="border-top pt-3 mt-4 text-center small text-secondary">
+            <Link to="/login" className="auth-link">
+              Back to sign in
             </Link>
           </div>
-        ) : (
-          <form onSubmit={handleResetPassword}>
-            <div className="mb-3">
-              <label htmlFor="newPassword" className="form-label">
-                New Password
-              </label>
-              <input
-                type="password"
-                id="newPassword"
-                className="form-control"
-                placeholder="At least 8 characters"
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                required
-              />
+        </form>
+      ) : resetComplete ? (
+        <div>
+          <div className="alert alert-success py-2 small mb-4" role="status">
+            {message}
+          </div>
+          <Link to="/login" className="btn btn-primary w-100 fw-semibold">
+            Sign In with New Password
+          </Link>
+        </div>
+      ) : (
+        <form onSubmit={handleResetPassword}>
+          <input
+            type="text"
+            name="username"
+            autoComplete="username"
+            className="visually-hidden"
+            tabIndex={-1}
+            aria-hidden="true"
+            readOnly
+            value=""
+          />
+          {error && (
+            <div className="alert alert-danger py-2 small mb-3" role="alert">
+              {error}
             </div>
-
-            <div className="mb-3">
-              <label htmlFor="confirmNewPassword" className="form-label">
-                Confirm New Password
-              </label>
-              <input
-                type="password"
-                id="confirmNewPassword"
-                className="form-control"
-                placeholder="Re-enter new password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                required
-              />
+          )}
+          {message && (
+            <div className="alert alert-success py-2 small mb-3" role="status">
+              {message}
             </div>
+          )}
 
-            <button
-              type="submit"
-              className="btn btn-primary w-100"
-              disabled={isSubmitting}
+          <div className="mb-3">
+            <label
+              htmlFor="newPassword"
+              className="form-label small fw-semibold text-dark"
             >
-              {isSubmitting ? 'Saving...' : 'Reset Password'}
-            </button>
+              New Password
+            </label>
+            <input
+              type="password"
+              id="newPassword"
+              name="newPassword"
+              autoComplete="new-password"
+              className="form-control"
+              placeholder="At least 8 characters"
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              required
+            />
+          </div>
 
-            {error && <p className="text-danger text-center mt-3">{error}</p>}
-            {message && <p className="text-success text-center mt-3">{message}</p>}
+          <div className="mb-4">
+            <label
+              htmlFor="confirmNewPassword"
+              className="form-label small fw-semibold text-dark"
+            >
+              Confirm New Password
+            </label>
+            <input
+              type="password"
+              id="confirmNewPassword"
+              name="confirmNewPassword"
+              autoComplete="new-password"
+              className="form-control"
+              placeholder="Re-enter new password"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              required
+            />
+          </div>
 
-            <p className="text-center mt-3">
-              <Link to="/login">Back to Sign In</Link>
-            </p>
-          </form>
-        )}
-      </main>
-    </div>
+          <button
+            type="submit"
+            className="btn btn-primary w-100 fw-semibold"
+            disabled={isSubmitting}
+          >
+            {isSubmitting ? 'Saving...' : 'Reset Password'}
+          </button>
+
+          <div className="border-top pt-3 mt-4 text-center small text-secondary">
+            <Link to="/login" className="auth-link">
+              Back to sign in
+            </Link>
+          </div>
+        </form>
+      )}
+    </AuthLayout>
   );
 };
 

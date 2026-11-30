@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { SubmitEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import AuthLayout from '../components/AuthLayout';
 import { API_BASE_URL } from '../config/api';
 
 const VerifyEmailPage = () => {
@@ -91,68 +92,98 @@ const VerifyEmailPage = () => {
     }
   }
 
+  const title =
+    status === 'verifying'
+      ? 'Verifying email'
+      : status === 'verified'
+        ? 'Email verified'
+        : 'Verify your email';
+
+  const subtitle =
+    status === 'verifying'
+      ? 'Confirming your verification link...'
+      : status === 'verified'
+        ? 'Your SPLINT account is ready to use.'
+        : 'Enter your account email to receive a new verification link.';
+
   return (
-    <div className="container app-container py-3">
-      <main className="mx-auto mt-4" style={{ maxWidth: '420px' }}>
-        <h2 className="text-center mb-4">Verify Email</h2>
+    <AuthLayout title={title} subtitle={subtitle}>
+      {status === 'verifying' && (
+        <div className="d-flex align-items-center justify-content-center gap-2 py-3 text-secondary small">
+          <div className="spinner-border spinner-border-sm text-primary" role="status">
+            <span className="visually-hidden">Verifying email...</span>
+          </div>
+          <span>Checking verification token...</span>
+        </div>
+      )}
 
-        {status === 'verifying' && (
-          <p className="text-secondary text-center">Verifying your email...</p>
-        )}
+      {status === 'verified' && (
+        <div>
+          <div className="alert alert-success py-2 small mb-4" role="status">
+            {message}
+          </div>
+          <Link to="/login" className="btn btn-primary w-100 fw-semibold">
+            Continue to Sign In
+          </Link>
+        </div>
+      )}
 
-        {status === 'verified' && (
-          <div className="text-center">
-            <p className="text-success mb-3">{message}</p>
-            <Link to="/login" className="btn btn-primary w-100">
-              Continue to Sign In
+      {(status === 'idle' || status === 'error') && (
+        <form onSubmit={handleResend}>
+          {error && (
+            <div className="alert alert-danger py-2 small mb-3" role="alert">
+              {error}
+            </div>
+          )}
+
+          {resendError && (
+            <div className="alert alert-danger py-2 small mb-3" role="alert">
+              {resendError}
+            </div>
+          )}
+
+          {resendMessage && (
+            <div className="alert alert-success py-2 small mb-3" role="status">
+              {resendMessage}
+            </div>
+          )}
+
+          <div className="mb-4">
+            <label
+              htmlFor="resendEmail"
+              className="form-label small fw-semibold text-dark"
+            >
+              Email Address
+            </label>
+            <input
+              type="email"
+              id="resendEmail"
+              name="email"
+              autoComplete="email"
+              className="form-control"
+              placeholder="Enter your email to resend link"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+          </div>
+
+          <button
+            type="submit"
+            className="btn btn-primary w-100 fw-semibold"
+            disabled={isSending}
+          >
+            {isSending ? 'Sending...' : 'Resend Verification Email'}
+          </button>
+
+          <div className="border-top pt-3 mt-4 text-center small text-secondary">
+            <Link to="/login" className="auth-link">
+              Back to sign in
             </Link>
           </div>
-        )}
-
-        {(status === 'idle' || status === 'error') && (
-          <>
-            {error && <p className="text-danger text-center mb-3">{error}</p>}
-
-            <form onSubmit={handleResend}>
-              <div className="mb-3">
-                <label htmlFor="resendEmail" className="form-label">
-                  Email Address
-                </label>
-                <input
-                  type="email"
-                  id="resendEmail"
-                  className="form-control"
-                  placeholder="Enter your email to resend link"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                />
-              </div>
-
-              <button
-                type="submit"
-                className="btn btn-primary w-100"
-                disabled={isSending}
-              >
-                {isSending ? 'Sending...' : 'Resend Verification Email'}
-              </button>
-
-              {resendError && (
-                <p className="text-danger text-center mt-3">{resendError}</p>
-              )}
-
-              {resendMessage && (
-                <p className="text-success text-center mt-3">{resendMessage}</p>
-              )}
-
-              <p className="text-center mt-3">
-                <Link to="/login">Back to Sign In</Link>
-              </p>
-            </form>
-          </>
-        )}
-      </main>
-    </div>
+        </form>
+      )}
+    </AuthLayout>
   );
 };
 

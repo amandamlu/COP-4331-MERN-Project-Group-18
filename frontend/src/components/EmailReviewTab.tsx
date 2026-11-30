@@ -13,7 +13,6 @@ import type {
 
 interface EmailReviewTabProps {
   applications: ApplicationLookup[];
-  searchQuery: string;
   forwardingAddress: string | null;
   isLoadingAddress: boolean;
   addressError: string | null;
@@ -41,7 +40,6 @@ interface FeedbackState {
 
 function EmailReviewTab({
   applications,
-  searchQuery,
   forwardingAddress,
   isLoadingAddress,
   addressError,
@@ -55,6 +53,7 @@ function EmailReviewTab({
   onApprove,
   onDismiss,
 }: EmailReviewTabProps) {
+  const [searchQuery, setSearchQuery] = useState('');
   const [editingState, setEditingState] = useState<{
     record: EmailImportRecord;
     notice?: string;
@@ -155,17 +154,52 @@ function EmailReviewTab({
 
   return (
     <div>
-      <div className="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pb-2 mb-3 border-bottom">
-        <h1 className="h2 mb-0">Email Review</h1>
-        <button
-          type="button"
-          className="btn btn-outline-secondary btn-sm"
-          onClick={onRefreshImports}
-          disabled={isLoadingImports}
-        >
-          <i className="bi bi-arrow-clockwise me-1"></i>
-          Refresh
-        </button>
+      <div className="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center gap-2 pb-2 mb-3 border-bottom">
+        <div className="d-flex align-items-center gap-2">
+          <h1 className="h2 mb-0">Email Review</h1>
+          <span className="badge bg-light text-secondary border fw-medium tabular-nums">
+            {imports.length} pending
+          </span>
+        </div>
+
+        <div className="d-flex align-items-center flex-wrap gap-2">
+          <div className="toolbar-search">
+            <i
+              className="bi bi-search toolbar-search-icon"
+              aria-hidden="true"
+            ></i>
+            <input
+              id="email-imports-search"
+              name="emailImportsSearch"
+              type="text"
+              className="form-control form-control-sm"
+              placeholder="Search pending imports..."
+              aria-label="Search pending email imports"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                className="toolbar-search-clear"
+                aria-label="Clear email import search"
+                onClick={() => setSearchQuery('')}
+              >
+                <i className="bi bi-x-lg" aria-hidden="true"></i>
+              </button>
+            )}
+          </div>
+
+          <button
+            type="button"
+            className="btn btn-outline-secondary btn-sm"
+            onClick={onRefreshImports}
+            disabled={isLoadingImports}
+          >
+            <i className="bi bi-arrow-clockwise me-1"></i>
+            Refresh
+          </button>
+        </div>
       </div>
 
       {/* Compact Forwarding Address Bar */}
@@ -199,6 +233,8 @@ function EmailReviewTab({
         error={importsError}
         busyId={busyId}
         appById={appById}
+        searchQuery={searchQuery}
+        onClearSearch={() => setSearchQuery('')}
         onSwipeRightApprove={handleSwipeRightApprove}
         onSwipeLeftEdit={handleSwipeLeftEdit}
         onDismiss={handleDismiss}
