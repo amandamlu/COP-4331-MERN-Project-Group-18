@@ -1,0 +1,212 @@
+
+/* SPLINT — Wood Grain Theme */
+
+[data-theme="wood"] {
+  --splint-bg: #795238;
+  --splint-surface: #f3e6ce;
+  --splint-sidebar: #dfc49e;
+  --splint-header: #e9d5b5;
+  --splint-text: #352519;
+  --splint-muted: #795f49;
+  --splint-border: #bd9b72;
+  --splint-accent: #87532c;
+  --splint-accent-hover: #6d3f20;
+}
+
+/* Main dashboard background */
+[data-theme="wood"] body,
+[data-theme="wood"] .dashboard-wrapper {
+  background-color: var(--splint-bg);
+  color: var(--splint-text);
+}
+
+/* Header */
+[data-theme="wood"] .splint-header {
+  background-color: var(--splint-header);
+  border-bottom-color: var(--splint-border);
+}
+
+[data-theme="wood"] .splint-brand,
+[data-theme="wood"] .splint-brand:hover {
+  color: var(--splint-text);
+}
+
+/* Sidebar */
+[data-theme="wood"] .sidebar {
+  background-color: var(--splint-sidebar);
+  border-right-color: var(--splint-border);
+}
+
+[data-theme="wood"] .sidebar .nav-link {
+  color: var(--splint-text);
+}
+
+[data-theme="wood"] .sidebar .nav-link.active {
+  background-color: var(--splint-surface);
+  color: var(--splint-accent);
+  border-top-color: var(--splint-border);
+  border-bottom-color: var(--splint-border);
+}
+
+/* Cards */
+[data-theme="wood"] .dashboard-wrapper main .card {
+  background-color: var(--splint-surface);
+  color: var(--splint-text);
+  border-color: var(--splint-border) !important;
+}
+
+
+/* Wood Theme — Parchment Panels */
+
+[data-theme="wood"] .dashboard-main .bg-white,
+[data-theme="wood"] .dashboard-main .bg-light,
+[data-theme="wood"] .dashboard-main .card,
+[data-theme="wood"] .dashboard-main .table-responsive {
+  background-color: var(--splint-surface) !important;
+  color: var(--splint-text);
+  border-color: var(--splint-border) !important;
+}
+
+/* Application tables */
+[data-theme="wood"] .dashboard-main .table {
+  --bs-table-bg: #f3e6ce;
+  --bs-table-color: #352519;
+  --bs-table-border-color: #cbb08e;
+
+  background-color: var(--splint-surface);
+  color: var(--splint-text);
+}
+
+/* Search fields and dropdowns */
+[data-theme="wood"] .dashboard-main .form-control,
+[data-theme="wood"] .dashboard-main .form-select {
+  background-color: #fff7e8;
+  color: var(--splint-text);
+  border-color: var(--splint-border);
+}
+
+[data-theme="wood"] .dashboard-main .form-control::placeholder {
+  color: var(--splint-muted);
+}
+
+/* Wood Theme — Dashboard Statistics */
+
+[data-theme="wood"] .kpi-strip {
+  background-color: var(--splint-surface) !important;
+  color: var(--splint-text);
+  border: 1px solid var(--splint-border);
+}
+
+[data-theme="wood"] .kpi-segment {
+  background-color: transparent !important;
+  color: var(--splint-text);
+}
+
+[data-theme="wood"] .kpi-segment + .kpi-segment {
+  border-left-color: var(--splint-border);
+}
+
+[data-theme="wood"] .kpi-segment .text-muted {
+  color: var(--splint-muted) !important;
+}
+
+
+/* Wood Grain Theme — Texture Backgrounds */
+
+/* Dark wood main background */
+[data-theme="wood"] .dashboard-wrapper {
+  background-image:
+    linear-gradient(
+      rgba(40, 23, 12, 0.15),
+      rgba(40, 23, 12, 0.15)
+    ),
+    url('./assets/wood-dark.webp');
+
+  background-size: auto, 900px auto;
+  background-repeat: repeat;
+}
+
+/* Light wood sidebar */
+[data-theme="wood"] .sidebar {
+  background-image:
+    linear-gradient(
+      rgba(245, 226, 194, 0.28),
+      rgba(245, 226, 194, 0.28)
+    ),
+    url('./assets/wood-light.webp');
+
+  background-size: auto, 650px auto;
+  background-repeat: repeat;
+}
+
+/* Light wood header */
+[data-theme="wood"] .splint-header {
+  background-image:
+    linear-gradient(
+      rgba(245, 226, 194, 0.28),
+      rgba(245, 226, 194, 0.28)
+    ),
+    url('./assets/wood-light.webp');
+
+  background-size: auto, 650px auto;
+  background-repeat: repeat;
+}
+
+
+/* Wood Theme — Sidebar Navigation Text */
+
+[data-theme="wood"] .sidebar .nav-link {
+  color: #321c0d !important;
+  font-weight: 650;
+  text-shadow: 0 1px 1px rgba(255, 240, 210, 0.3);
+}
+
+/* Navigation icons */
+[data-theme="wood"] .sidebar .nav-link i {
+  color: #56351d !important;
+}
+
+/* Active navigation item */
+[data-theme="wood"] .sidebar .nav-link.active,
+[data-theme="wood"] .sidebar .nav-link.active i {
+  color: #713915 !important;
+}
+
+/* Hover effect */
+[data-theme="wood"] .sidebar .nav-link:hover {
+  color: #713915 !important;
+  background-color: rgba(255, 245, 220, 0.4);
+}
+
+/* Wood Theme — Main Page Headings */
+
+[data-theme="wood"] .dashboard-main h1,
+[data-theme="wood"] .dashboard-main h2 {
+  color: #fff0d2 !important;
+  text-shadow: 1px 2px 3px rgba(35, 18, 8, 0.75);
+}
+
+
+/* Wood Theme — Sign Out and Refresh Buttons */
+
+[data-theme="wood"] .splint-header .btn-outline-secondary,
+[data-theme="wood"] .dashboard-main .btn-outline-secondary {
+  background-color: #f3e6ce !important;
+  color: #4b2c17 !important;
+  border: 1px solid #87532c !important;
+  font-weight: 600;
+}
+
+/* Match button icons */
+[data-theme="wood"] .splint-header .btn-outline-secondary i,
+[data-theme="wood"] .dashboard-main .btn-outline-secondary i {
+  color: #4b2c17 !important;
+}
+
+/* Hover effect */
+[data-theme="wood"] .splint-header .btn-outline-secondary:hover,
+[data-theme="wood"] .dashboard-main .btn-outline-secondary:hover {
+  background-color: #d8b68a !important;
+  color: #321c0d !important;
+  border-color: #56351d !important;
+}
