@@ -127,7 +127,7 @@ function EmailImportSwipeDeck({
     <div className="email-review-workspace">
       <div className="row g-4 align-items-start">
         {/* Left Column: Swipe Card Stack + Action Buttons */}
-        <div className="col-12 col-lg-7">
+        <div className="col-12 col-lg-7 swipe-deck-sticky">
 
         {/* Loading / Error / Card Stack */}
         {isLoading ? (
@@ -431,11 +431,15 @@ function EmailImportSwipeDeck({
                 Up Next in Queue
               </h2>
               <span className="badge rounded-pill bg-light text-secondary border">
-                {Math.max(0, imports.length - 1)}
+                {error ? 0 : Math.max(0, imports.length - 1)}
               </span>
             </div>
 
-            {imports.length <= 1 ? (
+            {error ? (
+              <p className="text-secondary small mb-0 text-center py-3">
+                Unable to load queued emails.
+              </p>
+            ) : imports.length <= 1 ? (
               <p className="text-secondary small mb-0 text-center py-3">
                 {imports.length === 1
                   ? 'You are viewing the last pending email.'
@@ -444,7 +448,7 @@ function EmailImportSwipeDeck({
                     : 'No queued emails waiting.'}
               </p>
             ) : (
-              <div className="list-group list-group-flush">
+              <div className="list-group list-group-flush up-next-list">
                 {imports.slice(1).map((item) => {
                   const summary = describeMatchAction(item, appById);
                   return (

@@ -39,9 +39,9 @@
 }
 
 .splint-brand-logo {
-  width: 28px;
-  height: 28px;
-  border-radius: 6px;
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
   object-fit: contain;
 }
 
@@ -242,6 +242,18 @@
 /* Email Review Layout & Swipe Deck */
 .email-review-workspace {
   max-width: 1060px;
+}
+
+@media (min-width: 992px) {
+  .swipe-deck-sticky {
+    position: sticky;
+    top: 76px;
+  }
+}
+
+.up-next-list {
+  max-height: 500px;
+  overflow-y: auto;
 }
 
 .swipe-stage {

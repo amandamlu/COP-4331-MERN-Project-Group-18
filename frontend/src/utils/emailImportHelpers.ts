@@ -7,6 +7,24 @@ import {
 
 const STATUS_SET = new Set<string>(APPLICATION_STATUSES);
 
+const FORWARD_TRANSITIONS: Record<string, Set<string>> = {
+  Applied: new Set(['Interviewing', 'Offer', 'Rejected']),
+  Interviewing: new Set(['Offer', 'Rejected']),
+};
+
+/**
+ * Mirrors backend transition rules: permits same-status ('none') or valid
+ * forward progression, and rejects backward status transitions.
+ */
+export function canUpdateApplicationStatus(
+  currentStatus: string | undefined,
+  proposedStatus: string | undefined,
+): boolean {
+  if (!currentStatus || !proposedStatus) return true;
+  if (currentStatus === proposedStatus) return true;
+  return Boolean(FORWARD_TRANSITIONS[currentStatus]?.has(proposedStatus));
+}
+
 export function isValidApplicationStatus(
   value: string | null | undefined,
 ): value is ApplicationStatus {
@@ -122,6 +140,17 @@ export function describeMatchAction(
   const appLabel = matchedApp
     ? `${matchedApp.company} — ${matchedApp.role}`
     : 'existing application';
+
+  if (!parsed?.event && !parsed?.status && !parsed?.role) {
+    return {
+      badgeLabel: 'Not an Application',
+      badgeClass:
+        'bg-secondary-subtle text-secondary-emphasis border border-secondary-subtle',
+      description:
+        'No application event was detected in this email (e.g., newsletter or outreach). Safe to dismiss unless you want to add it manually.',
+      requiresAction: true,
+    };
+  }
 
   if (parsed?.requiresReview || !parsed?.company || !parsed?.role || !isValidApplicationStatus(parsed?.status)) {
     return {

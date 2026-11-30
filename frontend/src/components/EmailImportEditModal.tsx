@@ -1,4 +1,4 @@
-import { useState, useEffect, type FormEvent } from 'react';
+import { useState, useEffect, useRef, type FormEvent } from 'react';
 import type { ApproveResult } from '../hooks/useEmailImports';
 import { ApiError } from '../services/apiClient';
 import {
@@ -10,6 +10,7 @@ import {
   type EmailImportRecord,
 } from '../types/emailImport';
 import {
+  canUpdateApplicationStatus,
   describeMatchAction,
   formatEmailDate,
   isValidApplicationStatus,
@@ -33,12 +34,20 @@ interface EmailImportEditModalProps {
   onSuccessMessage: (message: string) => void;
 }
 
-function getDefaultTargetChoice(record: EmailImportRecord): string {
+function getDefaultTargetChoice(
+  record: EmailImportRecord,
+  appById: Map<string, ApplicationLookup>,
+  proposedStatus: ApplicationStatus,
+): string {
   const match = record.Match;
   if (!match) return 'auto';
   if (match.action === 'review') {
     const candidates = match.candidateIds ?? [];
-    if (candidates.length === 1) return `app:${candidates[0]}`;
+    const validCandidates = candidates.filter((id) => {
+      const app = appById.get(String(id));
+      return !app || canUpdateApplicationStatus(app.status, proposedStatus);
+    });
+    if (validCandidates.length > 0) return `app:${validCandidates[0]}`;
     if (match.reason === 'company_only_match') return 'create';
     if (candidates.length > 0) return `app:${candidates[0]}`;
   }
@@ -79,7 +88,13 @@ function EmailImportEditModal({
 
   // Target selection for ambiguous matches ('auto' | 'create' | 'app:<id>')
   const [targetChoice, setTargetChoice] = useState<string>(() =>
-    getDefaultTargetChoice(initialRecord),
+    getDefaultTargetChoice(
+      initialRecord,
+      appById,
+      isValidApplicationStatus(initialRecord.Parsed?.status)
+        ? initialRecord.Parsed.status
+        : 'Applied',
+    ),
   );
 
   const [showEmailBody, setShowEmailBody] = useState(false);
@@ -88,6 +103,13 @@ function EmailImportEditModal({
     initialNotice ?? null,
   );
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
+  const appByIdRef = useRef(appById);
+  const statusRef = useRef(status);
+
+  useEffect(() => {
+    appByIdRef.current = appById;
+    statusRef.current = status;
+  }, [appById, status]);
 
   useEffect(() => {
     let cancelled = false;
@@ -97,7 +119,14 @@ function EmailImportEditModal({
         const detailed = await onFetchDetails(initialRecord._id);
         if (cancelled) return;
         setRecord(detailed);
-        setTargetChoice(getDefaultTargetChoice(detailed));
+        const hydratedStatus =
+          isValidApplicationStatus(detailed.Parsed?.status) &&
+          !initialRecord.Parsed?.status
+            ? detailed.Parsed.status
+            : statusRef.current;
+        setTargetChoice(
+          getDefaultTargetChoice(detailed, appByIdRef.current, hydratedStatus),
+        );
         // Hydrate form if user hasn't started editing yet
         setCompany((prev) => prev || detailed.Parsed?.company || '');
         setRole((prev) => prev || detailed.Parsed?.role || '');
@@ -185,11 +214,24 @@ function EmailImportEditModal({
     const payload = buildEditPayload();
     if (!payload) return;
 
+    if (showTargetPicker && targetChoice.startsWith('app:')) {
+      const selectedApp = appById.get(targetChoice.slice(4));
+      if (
+        selectedApp &&
+        !canUpdateApplicationStatus(selectedApp.status, status)
+      ) {
+        setErrorMessage(
+          `Existing application "${selectedApp.company} — ${selectedApp.role}" is already at ${selectedApp.status} and cannot be changed to ${status}. Choose "Create a brand-new application", update Status, or Dismiss.`,
+        );
+        return;
+      }
+    }
+
     setIsSubmitting(true);
     try {
       const updated = await onSaveEdit(record._id, payload);
       setRecord((prev) => ({ ...prev, ...updated }));
-      setTargetChoice(getDefaultTargetChoice(updated));
+      setTargetChoice(getDefaultTargetChoice(updated, appById, status));
       setIsDirty(false);
       setSavedNotice('Changes saved and application match refreshed.');
     } catch (err) {
@@ -208,6 +250,19 @@ function EmailImportEditModal({
     const payload = buildEditPayload();
     if (!payload) return;
 
+    if (showTargetPicker && targetChoice.startsWith('app:')) {
+      const selectedApp = appById.get(targetChoice.slice(4));
+      if (
+        selectedApp &&
+        !canUpdateApplicationStatus(selectedApp.status, status)
+      ) {
+        setErrorMessage(
+          `Existing application "${selectedApp.company} — ${selectedApp.role}" is already at ${selectedApp.status} and cannot be changed to ${status}. Choose "Create a brand-new application", update Status, or Dismiss.`,
+        );
+        return;
+      }
+    }
+
     setIsSubmitting(true);
     try {
       let latest = record;
@@ -225,7 +280,7 @@ function EmailImportEditModal({
           latest.Match?.action === 'review' &&
           record.Match?.action !== 'review'
         ) {
-          setTargetChoice(getDefaultTargetChoice(latest));
+          setTargetChoice(getDefaultTargetChoice(latest, appById, status));
           setErrorMessage(
             'Changes saved! Please select how you want to apply this match below, then click Save & Approve again.',
           );
@@ -254,7 +309,7 @@ function EmailImportEditModal({
       if (result.match) {
         const refreshed = { ...latest, Match: result.match };
         setRecord(refreshed);
-        setTargetChoice(getDefaultTargetChoice(refreshed));
+        setTargetChoice(getDefaultTargetChoice(refreshed, appById, status));
       }
       setErrorMessage(result.error || 'Could not approve email import.');
     } catch (err) {
@@ -395,8 +450,29 @@ function EmailImportEditModal({
                   className="form-select"
                   value={status}
                   onChange={(e) => {
-                    setStatus(e.target.value as ApplicationStatus);
+                    const nextStatus = e.target.value as ApplicationStatus;
+                    setStatus(nextStatus);
                     setIsDirty(true);
+                    if (targetChoice.startsWith('app:')) {
+                      const currentApp = appById.get(targetChoice.slice(4));
+                      if (
+                        currentApp &&
+                        !canUpdateApplicationStatus(currentApp.status, nextStatus)
+                      ) {
+                        const firstValid = candidateIds.find((id) => {
+                          const app = appById.get(String(id));
+                          return (
+                            !app ||
+                            canUpdateApplicationStatus(app.status, nextStatus)
+                          );
+                        });
+                        if (firstValid) {
+                          setTargetChoice(`app:${firstValid}`);
+                        } else if (canCreateNewChoice) {
+                          setTargetChoice('create');
+                        }
+                      }
+                    }
                   }}
                 >
                   {APPLICATION_STATUSES.map((opt) => (
@@ -455,11 +531,17 @@ function EmailImportEditModal({
                   {candidateIds.map((candidateId) => {
                     const app = appById.get(String(candidateId));
                     const value = `app:${candidateId}`;
+                    const isStatusCompatible =
+                      !app || canUpdateApplicationStatus(app.status, status);
                     return (
                       <label
                         key={candidateId}
-                        className="form-check p-2 ps-4 rounded bg-white border mb-0"
-                        style={{ cursor: 'pointer' }}
+                        className={`form-check p-2 ps-4 rounded border mb-0 ${
+                          isStatusCompatible ? 'bg-white' : 'bg-light opacity-75'
+                        }`}
+                        style={{
+                          cursor: isStatusCompatible ? 'pointer' : 'not-allowed',
+                        }}
                       >
                         <input
                           className="form-check-input"
@@ -467,6 +549,7 @@ function EmailImportEditModal({
                           name="targetApplication"
                           value={value}
                           checked={targetChoice === value}
+                          disabled={!isStatusCompatible}
                           onChange={() => setTargetChoice(value)}
                         />
                         <span className="form-check-label small d-block">
@@ -478,6 +561,12 @@ function EmailImportEditModal({
                             <span className="text-secondary d-block">
                               Current status: {app.status}
                               {app.dateApplied ? ` • Applied ${app.dateApplied}` : ''}
+                            </span>
+                          )}
+                          {app && !isStatusCompatible && (
+                            <span className="text-danger d-block mt-1">
+                              Already at {app.status} — cannot change to {status}.
+                              Choose &ldquo;Create a brand-new application&rdquo;, update Status, or Dismiss.
                             </span>
                           )}
                         </span>
