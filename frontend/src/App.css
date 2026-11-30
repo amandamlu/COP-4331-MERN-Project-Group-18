@@ -213,54 +213,30 @@
   animation: reaper-jump-left 560ms ease-in-out both;
 }
 
-@keyframes reaper-jump-right {
-  0% {
-    transform: translate(0, 0) rotate(0deg) scale(1);
-  }
-
-  35% {
-    transform: translate(24px, -90px) rotate(8deg) scale(1.03);
-  }
-
-  65% {
-    transform: translate(12px, -80px) rotate(-3deg) scale(1.02);
-  }
-
-  85% {
-    transform: translate(0, 5px) rotate(0deg) scale(0.96);
-  }
-
-  100% {
-    transform: translate(0, 0) rotate(0deg) scale(1);
-  }
+/* Smooth vertical jump */
+.reaper-animation__sprite--jump-right,
+.reaper-animation__sprite--jump-left {
+  animation: reaper-jump 700ms linear both;
 }
 
-@keyframes reaper-jump-left {
+@keyframes reaper-jump {
   0% {
-    transform: translate(0, 0) rotate(0deg) scale(1);
+    transform: translateY(0);
   }
 
-  35% {
-    transform: translate(-24px, -90px) rotate(-8deg) scale(1.03);
-  }
-
-  65% {
-    transform: translate(-12px, -80px) rotate(3deg) scale(1.02);
-  }
-
-  85% {
-    transform: translate(0, 5px) rotate(0deg) scale(0.96);
+  50% {
+    transform: translateY(-70px);
   }
 
   100% {
-    transform: translate(0, 0) rotate(0deg) scale(1);
+    transform: translateY(0);
   }
 }
 
 /* Position Reaper directly above the active swipe card */
 .swipe-stage > .reaper-animation {
   position: absolute;
-  top: -145px;
+  top: -125px;
   left: 50%;
   width: 100%;
   transform: translateX(-50%);

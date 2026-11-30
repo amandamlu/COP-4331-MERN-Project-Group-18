@@ -43,8 +43,8 @@ function ReaperAnimation({
     if (phase !== 'idle') return;
 
     const interval = window.setInterval(() => {
-      setIdleStep((current) => (current + 1) % 20);
-    }, 200);
+      setIdleStep((current) => (current + 1) % 4);
+    }, 1000);
 
     return () => window.clearInterval(interval);
   }, [phase]);
@@ -90,7 +90,7 @@ function ReaperAnimation({
 
     const jumpTimer = window.setTimeout(() => {
       setPhase('idle');
-    }, 560);
+    }, 700);
 
     return () => window.clearTimeout(jumpTimer);
   }, [jumpTrigger]);
@@ -98,7 +98,7 @@ function ReaperAnimation({
   const idleFrame =
     idleStep % 2 === 0 ? reaperApproach : reaperWalk;
 
-  const facingLeft = idleStep < 10;
+  const facingLeft = idleStep < 2;
 
   // IMPORTANT: The selected colored sprite stays visible
   // throughout preparation's action and the entire jump.
